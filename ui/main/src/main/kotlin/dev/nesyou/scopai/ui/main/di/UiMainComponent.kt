@@ -2,12 +2,14 @@ package dev.nesyou.scopai.ui.main.di
 
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.CircuitSaveable
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.serialization.SerializableCircuitSaver
 import dev.nesyou.scopai.data.core.scopes.ActivityScope
 import dev.nesyou.scopai.ui.main.AppContent
 import dev.nesyou.scopai.ui.main.Content
+import dev.nesyou.scopai.ui.main.main.MainPresenterFactory
 import dev.nesyou.scopai.ui.main.main.MainUiFactory
 import dev.nesyou.scopai.ui.navigation.AppScreen
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -20,13 +22,22 @@ interface UiMainComponent {
     @Provides
     @IntoSet
     @ActivityScope
+    fun provideMainPresenterFactory(factory: MainPresenterFactory): Presenter.Factory = factory
+
+    @Provides
+    @IntoSet
+    @ActivityScope
     fun provideMainUiFactory(factory: MainUiFactory): Ui.Factory = factory
 
     @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @ActivityScope
-    fun provideCircuit(uiFactories: Set<Ui.Factory>): Circuit = Circuit.Builder()
+    fun provideCircuit(
+        uiFactories: Set<Ui.Factory>,
+        presenterFactories: Set<Presenter.Factory>,
+    ): Circuit = Circuit.Builder()
         .addUiFactories(uiFactories)
+        .addPresenterFactories(presenterFactories)
         .setCircuitSaver(
             SerializableCircuitSaver(
                 SavedStateConfiguration {
