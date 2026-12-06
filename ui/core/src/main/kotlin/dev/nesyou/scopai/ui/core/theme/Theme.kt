@@ -1,4 +1,4 @@
-package dev.nesyou.scopai.ui.theme
+package dev.nesyou.scopai.ui.core.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
