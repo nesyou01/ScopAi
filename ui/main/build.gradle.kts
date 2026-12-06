@@ -9,5 +9,8 @@ android {
 
 dependencies {
     api(projects.ui.core)
+    api(projects.ui.navigation)
     implementation(projects.data.core)
+    implementation(libs.circuit.serialization)
+    implementation(libs.circuitx.gestureNavigation)
 }

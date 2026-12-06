@@ -16,4 +16,6 @@ dependencies {
     api(libs.androidx.compose.ui.tooling.preview)
     api(libs.androidx.lifecycle.runtime.compose)
     api(libs.androidx.compose.ui.graphics)
+    api(libs.circuit.foundation)
+    api(libs.circuit.overlay)
 }

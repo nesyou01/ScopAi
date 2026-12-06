@@ -1,19 +1,41 @@
 package dev.nesyou.scopai.ui.main
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.foundation.CircuitCompositionLocals
+import com.slack.circuit.foundation.NavigableCircuitContent
+import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
+import com.slack.circuit.foundation.rememberCircuitNavigator
+import com.slack.circuit.overlay.ContentWithOverlays
+import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
+import dev.nesyou.scopai.ui.navigation.MainScreen
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class AppContent : Content {
+class AppContent(private val circuit: Circuit) : Content {
 
     @Composable
     override operator fun invoke() {
-        GrainAITheme {
-            Surface(modifier = Modifier.fillMaxSize()) {
+        CircuitCompositionLocals(
+            circuit = circuit
+        ) {
+            val navStack = rememberSaveableNavStack(root = MainScreen)
+            val navigator = rememberCircuitNavigator(navStack)
+            val decoratorFactory = remember { GestureNavigationDecorationFactory() }
+
+            GrainAITheme {
+                Surface {
+                    ContentWithOverlays {
+                        NavigableCircuitContent(
+                            navigator = navigator,
+                            navStack = navStack,
+                            decoratorFactory = decoratorFactory,
+                        )
+                    }
+                }
             }
         }
     }
