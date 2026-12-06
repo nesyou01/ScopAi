@@ -1,6 +1,8 @@
 plugins {
     id("com.nesyou.android.app")
     id("com.nesyou.compose")
+
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -26,7 +28,18 @@ android {
 
 dependencies {
     implementation(projects.ui.core)
+    implementation(projects.data.core)
+
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+
+    ksp(libs.kotlininject.compiler)
+
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+}
+
+ksp {
+    arg("me.tatarka.inject.generateCompanionExtensions", "true")
 }
