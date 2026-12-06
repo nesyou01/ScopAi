@@ -1,4 +1,4 @@
-package dev.nesyou.grainai.ui.theme
+package dev.nesyou.scopai.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

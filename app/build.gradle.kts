@@ -1,18 +1,13 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("com.nesyou.android.app")
+    id("com.nesyou.compose")
 }
 
 android {
-    namespace = "dev.nesyou.grainai"
-    compileSdk {
-        version = release(37)
-    }
+    namespace = "dev.nesyou.scopai"
 
     defaultConfig {
-        applicationId = "dev.nesyou.grainai"
-        minSdk = 24
-        targetSdk = 37
+        applicationId = "dev.nesyou.scopai"
         versionCode = 1
         versionName = "1.0"
 
@@ -26,13 +21,6 @@ android {
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
     }
 }
 

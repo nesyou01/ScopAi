@@ -1,4 +1,6 @@
 pluginManagement {
+    includeBuild("gradle/build-logic")
+
     repositories {
         google {
             content {
@@ -22,5 +24,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GrainAI"
+rootProject.name = "ScopAi"
 include(":app")
