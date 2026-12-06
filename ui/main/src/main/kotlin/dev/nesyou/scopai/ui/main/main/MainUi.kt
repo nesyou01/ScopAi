@@ -2,6 +2,8 @@ package dev.nesyou.scopai.ui.main.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -9,6 +11,8 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import dev.nesyou.scopai.ui.main.components.MainBottomBar
+import dev.nesyou.scopai.ui.main.components.MainTopBar
 import dev.nesyou.scopai.ui.navigation.MainScreen
 import me.tatarka.inject.annotations.Inject
 
@@ -22,5 +26,25 @@ class MainUiFactory : Ui.Factory {
 
 @Composable
 fun MainUi(state: MainState, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize().testTag("main-screen"))
+    Scaffold(
+        modifier = modifier
+            .testTag("main-screen"),
+        topBar = {
+            MainTopBar(
+                onNewChat = { state.eventSink(MainEvent.NewChat) }
+            )
+        },
+        bottomBar = {
+            MainBottomBar(
+                selectedTabScreen = state.mainScreen,
+                onTabClicked = { state.eventSink(MainEvent.ChangeMainScreen(it)) },
+            )
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        )
+    }
 }
