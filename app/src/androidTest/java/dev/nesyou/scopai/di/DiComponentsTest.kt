@@ -27,6 +27,9 @@ class DiComponentsTest {
             val second = launchActivity()
             try {
                 assertNotSame(first.component, second.component)
+                assertSame(first.component.content, first.component.content)
+                assertSame(second.component.content, second.component.content)
+                assertNotSame(first.component.content, second.component.content)
                 assertSame(first, first.component.activity)
                 assertSame(second, second.component.activity)
                 assertSame(application.component, first.component.applicationComponent)

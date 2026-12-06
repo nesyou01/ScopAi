@@ -27,7 +27,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.ui.core)
+    implementation(projects.ui.main)
     implementation(projects.data.core)
 
     implementation(libs.androidx.activity.compose)
