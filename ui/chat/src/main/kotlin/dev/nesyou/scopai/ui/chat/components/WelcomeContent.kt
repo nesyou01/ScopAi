@@ -3,6 +3,7 @@ package dev.nesyou.scopai.ui.chat.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,12 +24,21 @@ internal fun WelcomeContent(
 ) {
     val planPrompt = stringResource(R.string.chat_plan_prompt)
     val writingPrompt = stringResource(R.string.chat_writing_prompt)
+    val explorePrompt = stringResource(R.string.chat_explore_prompt)
 
 
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        WelcmeChatModelActions(
+            onChooseModel = {},
+            onGetModels = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 25.dp)
+        )
+
         Text(
             text = stringResource(R.string.chat_eyebrow),
             style = MaterialTheme.typography.labelSmall,
@@ -56,7 +66,7 @@ internal fun WelcomeContent(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider()
 
             SuggestionRow(
                 title = stringResource(R.string.chat_writing_title),
@@ -66,7 +76,17 @@ internal fun WelcomeContent(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider()
+
+            SuggestionRow(
+                title = stringResource(R.string.chat_explore_title),
+                subtitle = stringResource(R.string.chat_explore_subtitle),
+                icon = R.drawable.ic_book,
+                onClick = { onChangeDraft(explorePrompt) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            HorizontalDivider()
         }
     }
 }

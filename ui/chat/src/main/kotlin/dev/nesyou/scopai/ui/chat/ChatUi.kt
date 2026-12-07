@@ -54,7 +54,6 @@ private fun ChatUi(
                 .padding(top = 16.dp, bottom = 8.dp),
         ) {
             WelcomeContent(
-                modifier = Modifier.padding(top = 32.dp, bottom = 28.dp),
                 onChangeDraft = draft::setTextAndPlaceCursorAtEnd
             )
         }

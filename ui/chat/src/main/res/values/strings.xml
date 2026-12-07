@@ -1,4 +1,6 @@
 <resources>
+    <string name="chat_choose_model">Choose AI model</string>
+    <string name="chat_get_models">Get models</string>
     <string name="chat_everyday">Everyday</string>
     <string name="chat_eyebrow">YOUR SPACE TO THINK</string>
     <string name="chat_headline">A little help.\nAll yours.</string>
@@ -9,6 +11,9 @@
     <string name="chat_writing_title">Find the right words</string>
     <string name="chat_writing_subtitle">A fresh take on your first draft</string>
     <string name="chat_writing_prompt">Help me find the right words for my first draft.</string>
+    <string name="chat_explore_title">Make it make sense</string>
+    <string name="chat_explore_subtitle">Explore something new</string>
+    <string name="chat_explore_prompt">Help me explore something new and explain it in simple terms.</string>
     <string name="chat_message_label">Message Local</string>
     <string name="chat_input_placeholder">What’s on your mind?</string>
     <string name="chat_model_status">Demo · no model connected</string>
