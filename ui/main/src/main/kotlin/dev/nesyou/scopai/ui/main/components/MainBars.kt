@@ -29,6 +29,7 @@ import dev.nesyou.scopai.ui.navigation.ChatScreen
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
 import dev.nesyou.scopai.ui.navigation.SettingsScreen
 import kotlinx.collections.immutable.persistentListOf
+import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
 internal fun MainTopBar(onNewChat: () -> Unit, modifier: Modifier = Modifier) {
@@ -49,7 +50,7 @@ internal fun MainTopBar(onNewChat: () -> Unit, modifier: Modifier = Modifier) {
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.new_chat),
+                        contentDescription = stringResource(SharedR.string.new_chat),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -114,16 +115,16 @@ private val mainBottomBarItems = persistentListOf(
     MainBottomBarItem(
         screen = ChatScreen,
         icon = R.drawable.ic_chat,
-        label = R.string.chat,
+        label = SharedR.string.chat,
     ),
     MainBottomBarItem(
         screen = HistoryScreen,
         icon = R.drawable.ic_history,
-        label = R.string.history,
+        label = SharedR.string.history,
     ),
     MainBottomBarItem(
         screen = SettingsScreen,
         icon = R.drawable.ic_settings,
-        label = R.string.settings,
+        label = SharedR.string.settings,
     ),
 )

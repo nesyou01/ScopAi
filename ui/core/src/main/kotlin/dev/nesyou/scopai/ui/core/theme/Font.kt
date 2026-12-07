@@ -3,7 +3,7 @@ package dev.nesyou.scopai.ui.core.theme
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import dev.nesyou.scopai.ui.core.R
+import dev.nesyou.scopai.ui.resources.R
 
 val LibreBaskerville = FontFamily(
     Font(R.font.libre_baskerville_bold, FontWeight.Bold),

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.resources.R as SharedR
 
 //
 // Created by Youness Lagmah on 12/7/26.
@@ -22,9 +23,9 @@ internal fun WelcomeContent(
     modifier: Modifier = Modifier,
     onChangeDraft: (String) -> Unit
 ) {
-    val planPrompt = stringResource(R.string.chat_plan_prompt)
-    val writingPrompt = stringResource(R.string.chat_writing_prompt)
-    val explorePrompt = stringResource(R.string.chat_explore_prompt)
+    val planPrompt = stringResource(SharedR.string.plan_prompt)
+    val writingPrompt = stringResource(SharedR.string.writing_prompt)
+    val explorePrompt = stringResource(SharedR.string.explore_prompt)
 
 
     Column(
@@ -40,18 +41,18 @@ internal fun WelcomeContent(
         )
 
         Text(
-            text = stringResource(R.string.chat_eyebrow),
+            text = stringResource(SharedR.string.eyebrow),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
         )
 
         Text(
-            text = stringResource(R.string.chat_headline),
+            text = stringResource(SharedR.string.headline),
             style = MaterialTheme.typography.displayMedium,
         )
 
         Text(
-            text = stringResource(R.string.chat_description),
+            text = stringResource(SharedR.string.description),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -59,8 +60,8 @@ internal fun WelcomeContent(
 
         Column {
             SuggestionRow(
-                title = stringResource(R.string.chat_plan_title),
-                subtitle = stringResource(R.string.chat_plan_subtitle),
+                title = stringResource(SharedR.string.plan_title),
+                subtitle = stringResource(SharedR.string.plan_subtitle),
                 icon = R.drawable.ic_sparkle,
                 onClick = { onChangeDraft(planPrompt) },
                 modifier = Modifier.fillMaxWidth(),
@@ -69,8 +70,8 @@ internal fun WelcomeContent(
             HorizontalDivider()
 
             SuggestionRow(
-                title = stringResource(R.string.chat_writing_title),
-                subtitle = stringResource(R.string.chat_writing_subtitle),
+                title = stringResource(SharedR.string.writing_title),
+                subtitle = stringResource(SharedR.string.writing_subtitle),
                 icon = R.drawable.ic_edit,
                 onClick = { onChangeDraft(writingPrompt) },
                 modifier = Modifier.fillMaxWidth(),
@@ -79,8 +80,8 @@ internal fun WelcomeContent(
             HorizontalDivider()
 
             SuggestionRow(
-                title = stringResource(R.string.chat_explore_title),
-                subtitle = stringResource(R.string.chat_explore_subtitle),
+                title = stringResource(SharedR.string.explore_title),
+                subtitle = stringResource(SharedR.string.explore_subtitle),
                 icon = R.drawable.ic_book,
                 onClick = { onChangeDraft(explorePrompt) },
                 modifier = Modifier.fillMaxWidth(),

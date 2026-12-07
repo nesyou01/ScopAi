@@ -1,0 +1,9 @@
+dev.nesyou.scopai.ui.resources-pngs-0 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/generated/res/pngs/debug
+dev.nesyou.scopai.ui.resources-updated_navigation_xml-1 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/generated/updated_navigation_xml/debug
+dev.nesyou.scopai.ui.resources-mergeDebugResources-2 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+dev.nesyou.scopai.ui.resources-mergeDebugResources-3 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+dev.nesyou.scopai.ui.resources-debug-4 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/intermediates/merged_res/debug/mergeDebugResources
+dev.nesyou.scopai.ui.resources-debug-5 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/build/intermediates/packaged_res/debug/packageDebugResources
+dev.nesyou.scopai.ui.resources-debug-6 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/src/debug/res
+dev.nesyou.scopai.ui.resources-main-7 /Users/younesslagmah/AndroidStudioProjects/GrainAI/ui/resources/src/main/res
+gradleHome-0 /Users/younesslagmah/.gradle

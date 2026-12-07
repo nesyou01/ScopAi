@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
 internal fun MessageComposer(
@@ -39,7 +40,7 @@ internal fun MessageComposer(
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.ime.exclude(WindowInsets(bottom = 20.dp))
 ) {
-    val label = stringResource(R.string.chat_message_label)
+    val label = stringResource(SharedR.string.message_label)
 
     Column(
         modifier = modifier,
@@ -73,7 +74,7 @@ internal fun MessageComposer(
                         Box {
                             if (draft.text.isEmpty()) {
                                 Text(
-                                    text = stringResource(R.string.chat_input_placeholder),
+                                    text = stringResource(SharedR.string.input_placeholder),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -89,7 +90,7 @@ internal fun MessageComposer(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.chat_model_status),
+                        text = stringResource(SharedR.string.model_status),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -108,7 +109,7 @@ internal fun MessageComposer(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_up),
-                            contentDescription = stringResource(R.string.chat_send),
+                            contentDescription = stringResource(SharedR.string.send),
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -133,7 +134,7 @@ internal fun MessageComposer(
             )
 
             Text(
-                text = stringResource(R.string.chat_privacy_note),
+                text = stringResource(SharedR.string.privacy_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

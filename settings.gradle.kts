@@ -33,6 +33,7 @@ dependencyResolutionManagement {
 rootProject.name = "ScopAi"
 include(":app")
 include(":ui:core")
+include(":ui:resources")
 include(":ui:main")
 include(":ui:chat")
 include(":ui:navigation")

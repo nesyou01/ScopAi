@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
 internal fun WelcmeChatModelActions(
@@ -55,7 +56,7 @@ internal fun WelcmeChatModelActions(
                         .background(MaterialTheme.colorScheme.primary, CircleShape),
                 )
                 Text(
-                    text = stringResource(R.string.chat_choose_model),
+                    text = stringResource(SharedR.string.choose_model),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -77,7 +78,7 @@ internal fun WelcmeChatModelActions(
                 modifier = Modifier.size(20.dp),
             )
             Text(
-                text = stringResource(R.string.chat_get_models),
+                text = stringResource(SharedR.string.get_models),
                 modifier = Modifier.padding(start = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
             )
