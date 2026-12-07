@@ -5,9 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -32,6 +37,7 @@ import dev.nesyou.scopai.ui.chat.R
 internal fun MessageComposer(
     draft: TextFieldState,
     modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets.ime.exclude(WindowInsets(bottom = 20.dp))
 ) {
     val label = stringResource(R.string.chat_message_label)
 
@@ -43,6 +49,7 @@ internal fun MessageComposer(
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
@@ -109,8 +116,12 @@ internal fun MessageComposer(
             }
         }
 
+
+        Spacer(Modifier.windowInsetsBottomHeight(windowInsets))
+
         Row(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier
+                .padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -120,6 +131,7 @@ internal fun MessageComposer(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(12.dp),
             )
+
             Text(
                 text = stringResource(R.string.chat_privacy_note),
                 style = MaterialTheme.typography.bodySmall,
