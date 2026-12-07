@@ -34,5 +34,6 @@ rootProject.name = "ScopAi"
 include(":app")
 include(":ui:core")
 include(":ui:main")
+include(":ui:chat")
 include(":ui:navigation")
 include(":data:core")

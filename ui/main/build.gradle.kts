@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    api(projects.ui.chat)
     api(projects.ui.core)
     api(projects.ui.navigation)
     implementation(projects.data.core)

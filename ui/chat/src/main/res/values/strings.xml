@@ -1,0 +1,17 @@
+<resources>
+    <string name="chat_everyday">Everyday</string>
+    <string name="chat_eyebrow">YOUR SPACE TO THINK</string>
+    <string name="chat_headline">A little help.\nAll yours.</string>
+    <string name="chat_description">Big ideas, small questions.\nMake room for what’s on your mind.</string>
+    <string name="chat_plan_title">Find a starting point</string>
+    <string name="chat_plan_subtitle">Turn an idea into a plan</string>
+    <string name="chat_plan_prompt">Help me turn an idea into a plan.</string>
+    <string name="chat_writing_title">Find the right words</string>
+    <string name="chat_writing_subtitle">A fresh take on your first draft</string>
+    <string name="chat_writing_prompt">Help me find the right words for my first draft.</string>
+    <string name="chat_message_label">Message Local</string>
+    <string name="chat_input_placeholder">What’s on your mind?</string>
+    <string name="chat_model_status">Demo · no model connected</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_privacy_note">Your draft stays on this device</string>
+</resources>

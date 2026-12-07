@@ -36,6 +36,7 @@ dependencies {
     ksp(libs.kotlininject.compiler)
 
     testImplementation(libs.junit)
+    androidTestImplementation(projects.ui.chat)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(platform(libs.androidx.compose.bom))

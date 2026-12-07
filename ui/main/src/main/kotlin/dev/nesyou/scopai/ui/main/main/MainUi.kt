@@ -1,12 +1,13 @@
 package dev.nesyou.scopai.ui.main.main
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -41,10 +42,13 @@ fun MainUi(state: MainState, modifier: Modifier = Modifier) {
             )
         },
     ) { padding ->
-        Box(
+        CircuitContent(
+            screen = state.mainScreen,
             modifier = Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .consumeWindowInsets(padding)
+                .fillMaxSize(),
+            onNavEvent = { state.eventSink(MainEvent.OnNavEvent(it)) },
         )
     }
 }
