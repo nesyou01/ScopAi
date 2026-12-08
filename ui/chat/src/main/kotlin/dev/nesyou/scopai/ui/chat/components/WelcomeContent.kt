@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
 import dev.nesyou.scopai.ui.resources.R as SharedR
 
 //
@@ -27,38 +28,44 @@ internal fun WelcomeContent(
     val writingPrompt = stringResource(SharedR.string.writing_prompt)
     val explorePrompt = stringResource(SharedR.string.explore_prompt)
 
-
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        WelcmeChatModelActions(
-            onChooseModel = {},
-            onGetModels = {},
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 25.dp)
-        )
+                .padding(horizontal = ScreenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            WelcmeChatModelActions(
+                onChooseModel = {},
+                onGetModels = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 25.dp)
+            )
 
-        Text(
-            text = stringResource(SharedR.string.eyebrow),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
+            Text(
+                text = stringResource(SharedR.string.eyebrow),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
 
-        Text(
-            text = stringResource(SharedR.string.headline),
-            style = MaterialTheme.typography.displayMedium,
-        )
+            Text(
+                text = stringResource(SharedR.string.headline),
+                style = MaterialTheme.typography.displayMedium,
+            )
 
-        Text(
-            text = stringResource(SharedR.string.description),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            Text(
+                text = stringResource(SharedR.string.description),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
 
-        Column {
+        Column(
+            modifier = Modifier.padding(vertical = 16.dp)
+        ) {
             SuggestionRow(
                 title = stringResource(SharedR.string.plan_title),
                 subtitle = stringResource(SharedR.string.plan_subtitle),

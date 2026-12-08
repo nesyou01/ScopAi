@@ -22,6 +22,7 @@ import dev.nesyou.scopai.ui.chat.components.MessageComposer
 import dev.nesyou.scopai.ui.chat.components.WelcomeContent
 import dev.nesyou.scopai.ui.core.components.LargeLayout
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
+import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import me.tatarka.inject.annotations.Inject
 
@@ -43,8 +44,7 @@ private fun ChatUi(
     LargeLayout(
         modifier = modifier
             .testTag("chat-screen")
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -61,7 +61,8 @@ private fun ChatUi(
         MessageComposer(
             draft = draft,
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .padding(horizontal = ScreenHorizontalPadding),
         )
     }
 }
