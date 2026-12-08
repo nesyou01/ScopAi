@@ -4,12 +4,16 @@ import android.content.Context
 import android.content.res.AssetManager
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
+import dev.nesyou.scopai.domain.aimodels.model.AiModel
+import dev.nesyou.scopai.domain.model.ImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -34,16 +38,25 @@ class DefaultModelRepositoryTest {
 
         val models = repository.getModels()
 
-        assertEquals(2, models.size)
-        val qwen = models.first { it.id == "qwen2.5-0.5b-instruct" }
-        assertEquals("Qwen2.5", qwen.name)
+        assertTrue(models.isNotEmpty())
+        val qwen = models.first { it.id == "qwen3-0.6b" }
+        assertEquals("Qwen 3 0.6B", qwen.name)
         assertEquals("Qwen", qwen.publisher)
-        assertEquals(500_000_000L, qwen.parameterCount)
-        assertEquals("instruct", qwen.variant)
-        val llama = models.first { it.id == "llama-3.2-1b-instruct" }
-        assertEquals("Llama 3.2", llama.name)
-        assertEquals("Meta", llama.publisher)
-        assertEquals(1_000_000_000L, llama.parameterCount)
+        assertEquals(600_000_000L, qwen.parameterCount)
+        assertEquals("hybrid", qwen.variant)
+        assertEquals("0.19.0", qwen.minLiteRtLmVersion)
+        assertFalse(qwen.requiresAuthentication)
+
+        val gemma = models.first { it.id == "gemma-4-e4b-it" }
+        assertEquals(8_000_000_000L, gemma.parameterCount)
+        assertEquals(3_654_467_584L, gemma.sizeBytes)
+        assertNull(gemma.quantization)
+        assertNull(gemma.minLiteRtLmVersion)
+        assertTrue("audio" in gemma.capabilities)
+
+        val lightweightGemma = models.first { it.id == "gemma-3-270m-it" }
+        assertNull(lightweightGemma.contextLength)
+        assertTrue(lightweightGemma.requiresAuthentication)
     }
 
     @Test
@@ -136,8 +149,18 @@ class DefaultModelRepositoryTest {
                     "id": "test-model",
                     "name": "Test model",
                     "publisher": "Test publisher",
-                    "parameterCount": 1000,
+                    "description": "Model for mapping tests",
+                    "parameterCount": 4500000000,
                     "variant": "instruct",
+                    "quantization": "int4",
+                    "sizeBytes": 3500000000,
+                    "contextLength": 4096,
+                    "license": "Apache-2.0",
+                    "capabilities": ["text-generation", "reasoning"],
+                    "supportedBackends": ["cpu", "gpu"],
+                    "minLiteRtLmVersion": "0.20.0",
+                    "requiresAuthentication": true,
+                    "downloadUrl": "https://example.com/test-model.litertlm",
                     "extraModelField": true
                 }]
             }
@@ -149,7 +172,26 @@ class DefaultModelRepositoryTest {
             ),
         )
 
-        assertEquals("Test model", repository.getModels().single().name)
+        assertEquals(
+            AiModel(
+                id = "test-model",
+                name = "Test model",
+                publisher = "Test publisher",
+                description = "Model for mapping tests",
+                parameterCount = 4_500_000_000L,
+                variant = "instruct",
+                quantization = "int4",
+                sizeBytes = 3_500_000_000L,
+                contextLength = 4096,
+                license = "Apache-2.0",
+                capabilities = ImmutableList("text-generation", "reasoning"),
+                supportedBackends = ImmutableList("cpu", "gpu"),
+                minLiteRtLmVersion = "0.20.0",
+                requiresAuthentication = true,
+                downloadUrl = "https://example.com/test-model.litertlm",
+            ),
+            repository.getModels().single(),
+        )
     }
 
     private fun dataSource(

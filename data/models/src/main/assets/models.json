@@ -2,18 +2,268 @@
   "schemaVersion": 1,
   "models": [
     {
-      "id": "qwen2.5-0.5b-instruct",
-      "name": "Qwen2.5",
-      "publisher": "Qwen",
-      "parameterCount": 500000000,
-      "variant": "instruct"
+      "id": "functiongemma-270m-mobile-actions",
+      "name": "FunctionGemma 270M",
+      "publisher": "Google",
+      "description": "Specialized model for function calling and mobile device actions.",
+      "parameterCount": 270000000,
+      "variant": "fine-tuned",
+      "quantization": "int8",
+      "sizeBytes": 288964608,
+      "contextLength": 1024,
+      "license": "gemma",
+      "capabilities": [
+        "function-calling"
+      ],
+      "supportedBackends": ["cpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": true,
+      "downloadUrl": "https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions/resolve/38942192c9b723af836d489074823ff33d4a3e7a/mobile_actions_q8_ekv1024.litertlm"
     },
     {
-      "id": "llama-3.2-1b-instruct",
-      "name": "Llama 3.2",
-      "publisher": "Meta",
+      "id": "gemma-3-270m-it",
+      "name": "Gemma 3 270M",
+      "publisher": "Google",
+      "description": "Ultra-lightweight model for simple text processing and instructions.",
+      "parameterCount": 270000000,
+      "variant": "instruct",
+      "quantization": "int8",
+      "sizeBytes": 304000000,
+      "contextLength": null,
+      "license": "gemma",
+      "capabilities": [
+        "text-generation"
+      ],
+      "supportedBackends": ["cpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": true,
+      "downloadUrl": "https://huggingface.co/litert-community/gemma-3-270m-it/resolve/main/gemma3-270m-it-q8.litertlm"
+    },
+    {
+      "id": "qwen3-0.6b",
+      "name": "Qwen 3 0.6B",
+      "publisher": "Qwen",
+      "description": "Small and fast hybrid reasoning model optimized for mobile devices.",
+      "parameterCount": 600000000,
+      "variant": "hybrid",
+      "quantization": "int4",
+      "sizeBytes": 343000000,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "function-calling",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": "0.19.0",
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+    },
+    {
+      "id": "qwen3.5-0.8b",
+      "name": "Qwen 3.5 0.8B",
+      "publisher": "Qwen",
+      "description": "Compact hybrid architecture with reasoning and efficient context processing.",
+      "parameterCount": 800000000,
+      "variant": "hybrid",
+      "quantization": "mixed-int4-int8",
+      "sizeBytes": 486539264,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "function-calling",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": "0.20.0",
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Qwen3.5-0.8B/resolve/main/Qwen3.5-0.8B_mixed48_h1024.litertlm"
+    },
+    {
+      "id": "gemma-3-1b-it",
+      "name": "Gemma 3 1B",
+      "publisher": "Google",
+      "description": "Efficient instruction-tuned model for everyday offline conversations.",
       "parameterCount": 1000000000,
-      "variant": "instruct"
+      "variant": "instruct",
+      "quantization": "int4",
+      "sizeBytes": 584417280,
+      "contextLength": 2048,
+      "license": "gemma",
+      "capabilities": [
+        "text-generation",
+        "multilingual",
+        "summarization"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/42d538a932e8d5b12e6b3b455f5572560bd60b2c/gemma3-1b-it-int4.litertlm"
+    },
+    {
+      "id": "qwen3-1.7b",
+      "name": "Qwen 3 1.7B",
+      "publisher": "Qwen",
+      "description": "Balanced reasoning model for conversations, programming and multilingual tasks.",
+      "parameterCount": 1700000000,
+      "variant": "hybrid",
+      "quantization": "int4",
+      "sizeBytes": 977000000,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "function-calling",
+        "coding",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": "0.18.0",
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/main/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
+    },
+    {
+      "id": "qwen3.5-0.8b-vl",
+      "name": "Qwen 3.5 0.8B Vision",
+      "publisher": "Qwen",
+      "description": "Compact multimodal model for image understanding and visual questions.",
+      "parameterCount": 800000000,
+      "variant": "multimodal",
+      "quantization": "mixed-int8-fp16",
+      "sizeBytes": 1303724032,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "vision",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": "0.19.0",
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Qwen3.5-0.8B/resolve/main/Qwen3.5-0.8B-VL_int8.litertlm"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct",
+      "name": "Qwen 2.5 1.5B",
+      "publisher": "Qwen",
+      "description": "General-purpose instruction model for conversations and text processing.",
+      "parameterCount": 1500000000,
+      "variant": "instruct",
+      "quantization": "int8",
+      "sizeBytes": 1597931520,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "coding",
+        "summarization",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/19edb84c69a0212f29a6ef17ba0d6f278b6a1614/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1.5b",
+      "name": "DeepSeek R1 Distill 1.5B",
+      "publisher": "DeepSeek",
+      "description": "Distilled reasoning model designed for mathematical and logical problems.",
+      "parameterCount": 1500000000,
+      "variant": "reasoning",
+      "quantization": "int8",
+      "sizeBytes": 1833451520,
+      "contextLength": 4096,
+      "license": "MIT",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "math",
+        "coding"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/DeepSeek-R1-Distill-Qwen-1.5B/resolve/e34bb88632342d1f9640bad579a45134eb1cf988/DeepSeek-R1-Distill-Qwen-1.5B_multi-prefill-seq_q8_ekv4096.litertlm"
+    },
+    {
+      "id": "smollm3-3b",
+      "name": "SmolLM3 3B",
+      "publisher": "Hugging Face",
+      "description": "Open multilingual language model with hybrid reasoning capabilities.",
+      "parameterCount": 3000000000,
+      "variant": "hybrid",
+      "quantization": "int4",
+      "sizeBytes": 2004633520,
+      "contextLength": 4096,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "coding",
+        "multilingual",
+        "summarization"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": "0.19.0",
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/SmolLM3-3B/resolve/main/SmolLM3-3B_q4_block32_ekv4096.litertlm"
+    },
+    {
+      "id": "gemma-4-e2b-it",
+      "name": "Gemma 4 E2B",
+      "publisher": "Google",
+      "description": "Advanced multimodal assistant optimized for on-device AI.",
+      "parameterCount": 5100000000,
+      "variant": "instruct",
+      "quantization": null,
+      "sizeBytes": 2583085056,
+      "contextLength": 32000,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "audio",
+        "function-calling",
+        "coding",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/7fa1d78473894f7e736a21d920c3aa80f950c0db/gemma-4-E2B-it.litertlm"
+    },
+    {
+      "id": "gemma-4-e4b-it",
+      "name": "Gemma 4 E4B",
+      "publisher": "Google",
+      "description": "High-capability multimodal reasoning model for powerful mobile devices.",
+      "parameterCount": 8000000000,
+      "variant": "instruct",
+      "quantization": null,
+      "sizeBytes": 3654467584,
+      "contextLength": 32000,
+      "license": "Apache-2.0",
+      "capabilities": [
+        "text-generation",
+        "reasoning",
+        "vision",
+        "audio",
+        "function-calling",
+        "coding",
+        "multilingual"
+      ],
+      "supportedBackends": ["cpu", "gpu"],
+      "minLiteRtLmVersion": null,
+      "requiresAuthentication": false,
+      "downloadUrl": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/9695417f248178c63a9f318c6e0c56cb917cb837/gemma-4-E4B-it.litertlm"
     }
   ]
 }
