@@ -29,6 +29,8 @@ android {
 dependencies {
     implementation(projects.ui.main)
     implementation(projects.data.core)
+    implementation(projects.data.models)
+    implementation(libs.kotlinx.serialization)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

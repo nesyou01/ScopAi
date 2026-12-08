@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "qwen2.5-0.5b-instruct",
+      "name": "Qwen2.5",
+      "publisher": "Qwen",
+      "parameterCount": 500000000,
+      "variant": "instruct"
+    },
+    {
+      "id": "llama-3.2-1b-instruct",
+      "name": "Llama 3.2",
+      "publisher": "Meta",
+      "parameterCount": 1000000000,
+      "variant": "instruct"
+    }
+  ]
+}
