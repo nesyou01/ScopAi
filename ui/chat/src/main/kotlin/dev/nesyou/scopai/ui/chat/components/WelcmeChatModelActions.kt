@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
@@ -14,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,13 +25,11 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 @Composable
 internal fun WelcmeChatModelActions(
     onChooseModel: () -> Unit,
-    onGetModels: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Box(
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center
     ) {
         OutlinedButton(
             onClick = onChooseModel,
@@ -44,7 +40,6 @@ internal fun WelcmeChatModelActions(
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
-            modifier = Modifier.weight(1f, fill = false),
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -66,22 +61,6 @@ internal fun WelcmeChatModelActions(
                     modifier = Modifier.size(16.dp),
                 )
             }
-        }
-
-        TextButton(
-            onClick = onGetModels,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_download),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = stringResource(SharedR.string.get_models),
-                modifier = Modifier.padding(start = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
-            )
         }
     }
 }

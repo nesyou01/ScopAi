@@ -22,7 +22,8 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 @Composable
 internal fun WelcomeContent(
     modifier: Modifier = Modifier,
-    onChangeDraft: (String) -> Unit
+    onChangeDraft: (String) -> Unit,
+    onChooseModel: () -> Unit,
 ) {
     val planPrompt = stringResource(SharedR.string.plan_prompt)
     val writingPrompt = stringResource(SharedR.string.writing_prompt)
@@ -37,8 +38,7 @@ internal fun WelcomeContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             WelcmeChatModelActions(
-                onChooseModel = {},
-                onGetModels = {},
+                onChooseModel = onChooseModel,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 25.dp)

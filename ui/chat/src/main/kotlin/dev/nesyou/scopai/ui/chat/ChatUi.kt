@@ -9,6 +9,10 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -18,6 +22,7 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import dev.nesyou.scopai.ui.chat.components.AiModelsBottomSheet
 import dev.nesyou.scopai.ui.chat.components.MessageComposer
 import dev.nesyou.scopai.ui.chat.components.WelcomeContent
 import dev.nesyou.scopai.ui.core.components.LargeLayout
@@ -40,6 +45,11 @@ private fun ChatUi(
     modifier: Modifier = Modifier,
 ) {
     val draft = rememberTextFieldState()
+    var showModels by rememberSaveable { mutableStateOf(false) }
+
+    if (showModels) {
+        AiModelsBottomSheet(onDismissRequest = { showModels = false })
+    }
 
     LargeLayout(
         modifier = modifier
@@ -54,7 +64,8 @@ private fun ChatUi(
                 .padding(top = 16.dp, bottom = 8.dp),
         ) {
             WelcomeContent(
-                onChangeDraft = draft::setTextAndPlaceCursorAtEnd
+                onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
+                onChooseModel = { showModels = true },
             )
         }
 
