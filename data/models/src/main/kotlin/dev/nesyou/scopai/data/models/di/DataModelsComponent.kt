@@ -6,6 +6,7 @@ import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
 import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
 import dev.nesyou.scopai.data.models.local.AiModelDatabaseCallback
+import dev.nesyou.scopai.data.models.local.daos.AiModelDao
 import dev.nesyou.scopai.data.models.repository.DefaultModelRepository
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import kotlinx.serialization.json.Json
@@ -33,6 +34,6 @@ interface DataModelsComponent {
 
     @Provides
     @Singleton
-    fun provideModelRepository(modelDataSource: AssetModelDataSource): ModelRepository =
-        DefaultModelRepository(modelDataSource)
+    fun provideModelRepository(aiModelDao: AiModelDao, appDispatchers: AppDispatchers): ModelRepository =
+        DefaultModelRepository(aiModelDao, appDispatchers)
 }

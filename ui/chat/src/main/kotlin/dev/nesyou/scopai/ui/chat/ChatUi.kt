@@ -40,7 +40,7 @@ class ChatUiFactory : Ui.Factory {
 }
 
 @Composable
-private fun ChatUi(
+fun ChatUi(
     state: ChatState,
     modifier: Modifier = Modifier,
 ) {
@@ -48,7 +48,10 @@ private fun ChatUi(
     var showModels by rememberSaveable { mutableStateOf(false) }
 
     if (showModels) {
-        AiModelsBottomSheet(onDismissRequest = { showModels = false })
+        AiModelsBottomSheet(
+            models = state.models,
+            onDismissRequest = { showModels = false },
+        )
     }
 
     LargeLayout(
@@ -83,7 +86,7 @@ private fun ChatUi(
 @Composable
 private fun ChatPreview() {
     GrainAITheme(darkTheme = false) {
-        ChatUi(state = ChatState)
+        ChatUi(state = ChatState(models = null))
     }
 }
 
@@ -91,6 +94,6 @@ private fun ChatPreview() {
 @Composable
 private fun ChatDarkPreview() {
     GrainAITheme(darkTheme = true) {
-        ChatUi(state = ChatState)
+        ChatUi(state = ChatState(models = null))
     }
 }

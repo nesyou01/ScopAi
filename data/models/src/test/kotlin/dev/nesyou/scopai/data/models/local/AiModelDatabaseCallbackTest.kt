@@ -67,7 +67,7 @@ class AiModelDatabaseCallbackTest {
         val writes = mutableListOf<List<Any?>>()
         whenever(connection.prepare(anyString())).thenAnswer { call ->
             val sql = call.getArgument<String>(0)
-            assertTrue(sql.contains("INSERT INTO ai_models"))
+            assertTrue(sql.contains("INSERT OR IGNORE INTO ai_models"))
             assertTrue(sql.contains("parameter_count"))
             assertTrue(sql.contains("download_url"))
             statement

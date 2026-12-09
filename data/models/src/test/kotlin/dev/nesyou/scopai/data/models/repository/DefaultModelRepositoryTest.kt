@@ -1,226 +1,111 @@
 package dev.nesyou.scopai.data.models.repository
 
-import android.content.Context
-import android.content.res.AssetManager
 import dev.nesyou.scopai.data.core.AppDispatchers
-import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
-import dev.nesyou.scopai.domain.aimodels.model.AiModel
-import dev.nesyou.scopai.domain.model.ImmutableList
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.test.StandardTestDispatcher
+import dev.nesyou.scopai.data.models.local.daos.AiModelDao
+import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.mockito.Mockito.mock
-import java.io.ByteArrayInputStream
-import java.io.IOException
-import java.io.InputStream
-import kotlin.coroutines.CoroutineContext
-import org.mockito.Mockito.`when` as whenever
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultModelRepositoryTest {
-    private val appDispatchers = AppDispatchers()
-
     @Test
-    fun readsBundledCatalogAsDomainModels() = runTest {
-        val repository = DefaultModelRepository(
-            dataSource(
-                openCatalog = { checkNotNull(javaClass.getResourceAsStream("/models.json")) },
-                appDispatchers = appDispatchers,
-            ),
-        )
+    fun readsLocalChangesAndMapsAllCatalogFields() = runTest {
+        val entity = model()
+        val dao = FakeDao(listOf(entity))
+        val repository = DefaultModelRepository(dao, AppDispatchers(io = UnconfinedTestDispatcher(testScheduler)))
+        val result = repository.getModels().first().single()
+        assertEquals(entity.id, result.id)
+        assertEquals(entity.name, result.name)
+        assertEquals(entity.publisher, result.publisher)
+        assertEquals(entity.description, result.description)
+        assertEquals(entity.parameterCount, result.parameterCount)
+        assertEquals(entity.variant, result.variant)
+        assertEquals(entity.quantization, result.quantization)
+        assertEquals(entity.sizeBytes, result.sizeBytes)
+        assertEquals(entity.contextLength, result.contextLength)
+        assertEquals(entity.license, result.license)
+        assertEquals(entity.capabilities, result.capabilities)
+        assertEquals(entity.supportedBackends, result.supportedBackends)
+        assertEquals(entity.minLiteRtLmVersion, result.minLiteRtLmVersion)
+        assertEquals(entity.requiresAuthentication, result.requiresAuthentication)
+        assertEquals(entity.downloadUrl, result.downloadUrl)
 
-        val models = repository.getModels()
-
-        assertTrue(models.isNotEmpty())
-        val qwen = models.first { it.id == "qwen3-0.6b" }
-        assertEquals("Qwen 3 0.6B", qwen.name)
-        assertEquals("Qwen", qwen.publisher)
-        assertEquals(600_000_000L, qwen.parameterCount)
-        assertEquals("hybrid", qwen.variant)
-        assertEquals("0.19.0", qwen.minLiteRtLmVersion)
-        assertFalse(qwen.requiresAuthentication)
-
-        val gemma = models.first { it.id == "gemma-4-e4b-it" }
-        assertEquals(8_000_000_000L, gemma.parameterCount)
-        assertEquals(3_654_467_584L, gemma.sizeBytes)
-        assertNull(gemma.quantization)
-        assertNull(gemma.minLiteRtLmVersion)
-        assertTrue("audio" in gemma.capabilities)
-
-        val lightweightGemma = models.first { it.id == "gemma-3-270m-it" }
-        assertNull(lightweightGemma.contextLength)
-        assertTrue(lightweightGemma.requiresAuthentication)
+        dao.models = listOf(entity.copy(name = "Locally edited", quantization = null, contextLength = null, minLiteRtLmVersion = null))
+        val updated = repository.getModels().first().single()
+        assertEquals("Locally edited", updated.name)
+        assertNull(updated.quantization)
+        assertNull(updated.contextLength)
+        assertNull(updated.minLiteRtLmVersion)
     }
 
     @Test
-    fun acceptsEmptyCatalog() = runTest {
-        assertTrue(repository("""{"schemaVersion":1,"models":[]}""").getModels().isEmpty())
+    fun returnsEmptyDatabaseWithoutAssetFallback() = runTest {
+        assertTrue(DefaultModelRepository(FakeDao(emptyList()), AppDispatchers(io = UnconfinedTestDispatcher(testScheduler))).getModels().first().isEmpty())
     }
 
     @Test
-    fun readsCatalogOnInjectedIoDispatcher() = runTest {
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        var dispatched = false
-        val ioDispatcher = object : CoroutineDispatcher() {
-            override fun dispatch(context: CoroutineContext, block: Runnable) {
-                dispatched = true
-                testDispatcher.dispatch(context, block)
-            }
-        }
-        val repository = DefaultModelRepository(
-            dataSource(
-                openCatalog = { """{"schemaVersion":1,"models":[]}""".byteInputStream() },
-                appDispatchers = AppDispatchers(io = ioDispatcher),
-            ),
-        )
-
-        repository.getModels()
-
-        assertTrue("Catalog read must use the injected I/O dispatcher", dispatched)
-    }
-
-    @Test
-    fun closesCatalogStreamAfterReading() = runTest {
-        val stream = TrackingInputStream("""{"schemaVersion":1,"models":[]}""")
-        DefaultModelRepository(
-            dataSource(openCatalog = { stream }, appDispatchers = appDispatchers),
-        ).getModels()
-        assertTrue(stream.closed)
-    }
-
-    @Test
-    fun propagatesMalformedJsonAndClosesStream() = runTest {
-        val stream = TrackingInputStream("invalid json")
+    fun propagatesDatabaseFailure() = runTest {
+        val error = IllegalStateException("Database unavailable")
+        val dao = FakeDao(emptyList(), error)
         try {
-            DefaultModelRepository(
-                dataSource(openCatalog = { stream }, appDispatchers = appDispatchers),
-            ).getModels()
-            fail("Expected malformed catalog to fail")
-        } catch (_: SerializationException) {
-            assertTrue(stream.closed)
+            DefaultModelRepository(dao, AppDispatchers(io = UnconfinedTestDispatcher(testScheduler))).getModels().first()
+            fail("Expected database failure")
+        } catch (actual: IllegalStateException) {
+            assertEquals(error.message, actual.message)
         }
     }
 
     @Test
-    fun propagatesAssetReadFailure() = runTest {
-        val repository = DefaultModelRepository(
-            dataSource(
-                openCatalog = { throw IOException("Asset unavailable") },
-                appDispatchers = appDispatchers,
-            ),
-        )
-        try {
-            repository.getModels()
-            fail("Expected asset read failure")
-        } catch (error: IOException) {
-            assertEquals("Asset unavailable", error.message)
+    fun emitsDatabaseChangesToAnExistingCollector() = runTest {
+        val dao = FakeDao(listOf(model()))
+        val repository = DefaultModelRepository(dao, AppDispatchers(io = UnconfinedTestDispatcher(testScheduler)))
+        val emissions = async(UnconfinedTestDispatcher(testScheduler)) {
+            repository.getModels().take(2).toList()
         }
+
+        dao.models = listOf(model().copy(name = "Changed while collecting"))
+
+        assertEquals(listOf("Local model", "Changed while collecting"), emissions.await().map { it.single().name })
     }
 
-    @Test
-    fun opensCatalogOnlyWhenModelsAreRequested() = runTest {
-        var opens = 0
-        val repository = DefaultModelRepository(
-            dataSource(openCatalog = {
-                opens++
-                """{"schemaVersion":1,"models":[]}""".byteInputStream()
-            }),
-        )
+    private fun model() = AiModelEntity(
+        id = "local-model", name = "Local model", publisher = "Publisher",
+        description = "A local catalog entry", parameterCount = 600_000_000L,
+        variant = "instruct", quantization = "int4", sizeBytes = 500_000_000L,
+        contextLength = 4096, license = "Apache-2.0", capabilities = listOf("text"),
+        supportedBackends = listOf("cpu", "gpu"), minLiteRtLmVersion = "0.19.0",
+        requiresAuthentication = true, downloadUrl = "https://example.com/model.litertlm",
+    )
 
-        assertEquals(0, opens)
-        repository.getModels()
-        assertEquals(1, opens)
-    }
+    private class FakeDao(
+        models: List<AiModelEntity>,
+        private val failure: Exception? = null,
+    ) : AiModelDao {
+        private val state = MutableStateFlow(models)
+        var models: List<AiModelEntity>
+            get() = state.value
+            set(value) { state.value = value }
 
-    @Test
-    fun usesInjectedJsonConfiguration() = runTest {
-        val catalog = """
-            {
-                "schemaVersion": 1,
-                "extraCatalogField": true,
-                "models": [{
-                    "id": "test-model",
-                    "name": "Test model",
-                    "publisher": "Test publisher",
-                    "description": "Model for mapping tests",
-                    "parameterCount": 4500000000,
-                    "variant": "instruct",
-                    "quantization": "int4",
-                    "sizeBytes": 3500000000,
-                    "contextLength": 4096,
-                    "license": "Apache-2.0",
-                    "capabilities": ["text-generation", "reasoning"],
-                    "supportedBackends": ["cpu", "gpu"],
-                    "minLiteRtLmVersion": "0.20.0",
-                    "requiresAuthentication": true,
-                    "downloadUrl": "https://example.com/test-model.litertlm",
-                    "extraModelField": true
-                }]
-            }
-        """.trimIndent()
-        val repository = DefaultModelRepository(
-            dataSource(
-                openCatalog = { catalog.byteInputStream() },
-                json = Json { ignoreUnknownKeys = true },
-            ),
-        )
-
-        assertEquals(
-            AiModel(
-                id = "test-model",
-                name = "Test model",
-                publisher = "Test publisher",
-                description = "Model for mapping tests",
-                parameterCount = 4_500_000_000L,
-                variant = "instruct",
-                quantization = "int4",
-                sizeBytes = 3_500_000_000L,
-                contextLength = 4096,
-                license = "Apache-2.0",
-                capabilities = ImmutableList("text-generation", "reasoning"),
-                supportedBackends = ImmutableList("cpu", "gpu"),
-                minLiteRtLmVersion = "0.20.0",
-                requiresAuthentication = true,
-                downloadUrl = "https://example.com/test-model.litertlm",
-            ),
-            repository.getModels().single(),
-        )
-    }
-
-    private fun dataSource(
-        openCatalog: () -> InputStream,
-        appDispatchers: AppDispatchers = this.appDispatchers,
-        json: Json = Json,
-    ): AssetModelDataSource {
-        val context = mock(Context::class.java)
-        val assets = mock(AssetManager::class.java)
-        whenever(context.assets).thenReturn(assets)
-        whenever(assets.open("models.json")).thenAnswer { openCatalog() }
-        return AssetModelDataSource(context = context, appDispatchers = appDispatchers, json = json)
-    }
-
-    private fun repository(json: String): DefaultModelRepository =
-        DefaultModelRepository(
-            dataSource(
-                openCatalog = { json.byteInputStream() },
-                appDispatchers = appDispatchers,
-            ),
-        )
-
-    private class TrackingInputStream(content: String) : ByteArrayInputStream(content.toByteArray()) {
-        var closed = false
-            private set
-
-        override fun close() {
-            closed = true
-            super.close()
+        override fun getAll(): Flow<List<AiModelEntity>> = flow {
+            failure?.let { throw it }
+            emitAll(state)
         }
+        override suspend fun get(id: String) = models.firstOrNull { it.id == id }
+        override suspend fun upsert(model: AiModelEntity) = error("Unused")
+        override suspend fun delete(id: String) = error("Unused")
     }
 }

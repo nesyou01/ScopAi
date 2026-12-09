@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,6 +24,38 @@ import org.junit.runner.RunWith
 class ChatUiTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun modelSheetDisplaysTheLocalCatalogWithoutDownloadActions() = runTest {
+        val application = compose.activity.application as ScopAiApplication
+        val first = application.component.modelRepository.getModels().first().first()
+
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(first.name).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(first.name).assertIsDisplayed()
+        compose.onAllNodesWithText("Download")[0].assertIsNotEnabled()
+        compose.onNodeWithText("Use model").assertDoesNotExist()
+        compose.onNodeWithContentDescription("More options for ${first.name}").performClick()
+        compose.onNodeWithText("Copy model ID").assertIsDisplayed()
+        compose.onNodeWithText("View model details").performClick()
+        compose.onNodeWithText(first.description).assertIsDisplayed()
+        compose.onNodeWithText(first.license, substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+
+        val dao = application.component.aiModelDao
+        val original = checkNotNull(dao.get(first.id))
+        try {
+            dao.upsert(original.copy(name = "Updated while sheet is open"))
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Updated while sheet is open").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Updated while sheet is open").assertIsDisplayed()
+        } finally {
+            dao.upsert(original)
+        }
+    }
 
     @Test
     fun welcomeExplainsThatNoModelIsConnected() {
@@ -48,7 +83,7 @@ class ChatUiTest {
                     androidx.compose.foundation.layout.Box(
                         androidx.compose.ui.Modifier.height(180.dp),
                     ) {
-                        dev.nesyou.scopai.ui.chat.ChatUi(dev.nesyou.scopai.ui.chat.ChatState)
+                        dev.nesyou.scopai.ui.chat.ChatUi(dev.nesyou.scopai.ui.chat.ChatState(models = null))
                     }
                 }
             }

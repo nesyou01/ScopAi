@@ -1,15 +1,22 @@
 package dev.nesyou.scopai.data.models.repository
 
-import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
-import dev.nesyou.scopai.data.models.dto.AiModelDto
+import dev.nesyou.scopai.data.core.AppDispatchers
+import dev.nesyou.scopai.data.models.local.daos.AiModelDao
+import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
 import dev.nesyou.scopai.data.models.mapper.toDomain
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.domain.model.ImmutableList
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 internal class DefaultModelRepository(
-    private val modelDataSource: AssetModelDataSource,
+    private val aiModelDao: AiModelDao,
+    private val appDispatcher: AppDispatchers,
 ) : ModelRepository {
-    override suspend fun getModels(): ImmutableList<AiModel> =
-        ImmutableList(modelDataSource.getModels().map(AiModelDto::toDomain))
+    override fun getModels(): Flow<ImmutableList<AiModel>> =
+        aiModelDao.getAll()
+            .map { models -> ImmutableList(models.map(AiModelEntity::toDomain)) }
+            .flowOn(appDispatcher.io)
 }

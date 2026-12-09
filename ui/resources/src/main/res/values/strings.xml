@@ -29,7 +29,7 @@
     <string name="privacy_note">Your draft stays on this device</string>
     <string name="models_eyebrow">YOUR LOCAL TOOLKIT</string>
     <string name="models_title">Choose your AI</string>
-    <string name="models_description">Find a model. Make it your own.</string>
+    <string name="models_description">Explore the models in your local catalog.</string>
     <string name="models_demo_notice">Demo downloads · no model files are transferred.</string>
     <string name="models_all">All models</string>
     <string name="models_downloaded">%1$d downloaded</string>
@@ -37,7 +37,14 @@
     <string name="model_downloaded">Downloaded</string>
     <string name="model_details">Model details</string>
     <string name="model_download">Download</string>
-    <string name="models_empty">No downloaded models yet. Explore All models to try a demo download.</string>
+    <string name="models_empty">No models available yet.</string>
+    <string name="models_loading">Loading models…</string>
+    <string name="models_load_error">Couldn’t load models.</string>
+    <string name="models_retry">Try again</string>
+    <plurals name="models_count">
+        <item quantity="one">%1$d model</item>
+        <item quantity="other">%1$d models</item>
+    </plurals>
     <string name="models_close">Close AI models</string>
     <string name="close">Close</string>
     <string name="qwen_name">Qwen2.5</string>
@@ -51,4 +58,13 @@
     <string name="model_view_details">View model details</string>
     <string name="model_copy_id">Copy model ID</string>
     <string name="model_remove">Remove</string>
+    <string name="model_size">File size</string>
+    <string name="model_parameters">Parameters</string>
+    <string name="model_quantization">Quantization</string>
+    <string name="model_context">Context length (tokens)</string>
+    <string name="model_license">License</string>
+    <string name="model_capabilities">Capabilities</string>
+    <string name="model_backends">Supported backends</string>
+    <string name="model_min_runtime">Minimum LiteRT-LM version</string>
+    <string name="model_auth_required">Downloading this model requires authentication.</string>
 </resources>

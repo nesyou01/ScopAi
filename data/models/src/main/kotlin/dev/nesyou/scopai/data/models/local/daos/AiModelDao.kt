@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AiModelDao {
@@ -11,7 +12,7 @@ interface AiModelDao {
     suspend fun get(id: String): AiModelEntity?
 
     @Query("SELECT * FROM ai_models ORDER BY id")
-    suspend fun getAll(): List<AiModelEntity>
+    fun getAll(): Flow<List<AiModelEntity>>
 
     @Upsert
     suspend fun upsert(model: AiModelEntity)

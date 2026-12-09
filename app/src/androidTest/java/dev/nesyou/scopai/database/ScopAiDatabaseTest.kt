@@ -12,6 +12,10 @@ import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
 import dev.nesyou.scopai.data.models.local.entities.DownloadState
 import dev.nesyou.scopai.di.AndroidApplicationComponent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -43,21 +47,48 @@ class ScopAiDatabaseTest {
             withDatabase(name) { database ->
                 val dao = database.aiModelDao()
                 assertNull(dao.get("missing"))
-                assertEquals(emptyList<AiModelEntity>(), dao.getAll())
+                assertEquals(emptyList<AiModelEntity>(), dao.getAll().first())
                 dao.upsert(first)
                 dao.upsert(second)
                 val updated = first.copy(name = "Updated", sizeBytes = 5_000_000_000L)
                 dao.upsert(updated)
                 assertEquals(updated, dao.get("first"))
-                assertEquals(setOf(updated, second), dao.getAll().toSet())
+                assertEquals(setOf(updated, second), dao.getAll().first().toSet())
                 dao.delete("first")
                 dao.delete("missing")
                 assertNull(dao.get("first"))
-                assertEquals(listOf(second), dao.getAll())
+                assertEquals(listOf(second), dao.getAll().first())
             }
             withDatabase(name) { database ->
                 assertEquals(second, database.aiModelDao().get("second"))
                 assertNull(database.aiModelDao().get("first"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun catalogFlowEmitsWhenRowsAreInsertedAndDeleted() = runTest {
+        val name = "observe-${UUID.randomUUID()}.db"
+        try {
+            withDatabase(name) { database ->
+                val dao = database.aiModelDao()
+                val emissions = Channel<List<AiModelEntity>>(Channel.BUFFERED)
+                val collector = backgroundScope.launch {
+                    dao.getAll().collect { emissions.send(it) }
+                }
+                try {
+                    assertEquals(emptyList<AiModelEntity>(), emissions.receive())
+                    val added = model("live-model")
+                    dao.upsert(added)
+                    assertEquals(listOf(added), emissions.receive())
+                    dao.delete(added.id)
+                    assertEquals(emptyList<AiModelEntity>(), emissions.receive())
+                } finally {
+                    collector.cancelAndJoin()
+                    emissions.close()
+                }
             }
         } finally {
             context.deleteDatabase(name)
