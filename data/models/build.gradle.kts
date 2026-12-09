@@ -13,6 +13,7 @@ dependencies {
     api(projects.domain)
     implementation(projects.data.core)
     implementation(libs.kotlinx.serialization)
+    implementation(libs.room.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)

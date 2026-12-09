@@ -3,6 +3,7 @@ plugins {
     id("com.nesyou.compose")
 
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -37,6 +38,11 @@ dependencies {
 
     ksp(libs.kotlininject.compiler)
 
+
+    implementation(libs.room.runtime)
+    implementation(libs.sqlite.bundled)
+    ksp(libs.room.compiler)
+
     testImplementation(libs.junit)
     androidTestImplementation(projects.ui.chat)
     androidTestImplementation(libs.androidx.junit)
@@ -45,6 +51,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.circuit.test)
     androidTestImplementation(libs.coroutines.test)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 ksp {

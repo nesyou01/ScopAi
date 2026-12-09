@@ -1,0 +1,123 @@
+package dev.nesyou.scopai.database
+
+import androidx.room.Room
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
+import dev.nesyou.scopai.di.AndroidApplicationComponent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class ScopAiDatabaseTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun modelsCanBeReplacedDeletedAndReopened() = runTest {
+        val name = "models-${UUID.randomUUID()}.db"
+        val first = model("first")
+        val second = model("second").copy(
+            quantization = null,
+            contextLength = null,
+            minLiteRtLmVersion = null,
+            capabilities = emptyList(),
+        )
+        try {
+            withDatabase(name) { database ->
+                val dao = database.aiModelDao()
+                assertNull(dao.get("missing"))
+                assertEquals(emptyList<AiModelEntity>(), dao.getAll())
+                dao.upsert(first)
+                dao.upsert(second)
+                val updated = first.copy(name = "Updated", sizeBytes = 5_000_000_000L)
+                dao.upsert(updated)
+                assertEquals(updated, dao.get("first"))
+                assertEquals(setOf(updated, second), dao.getAll().toSet())
+                dao.delete("first")
+                dao.delete("missing")
+                assertNull(dao.get("first"))
+                assertEquals(listOf(second), dao.getAll())
+            }
+            withDatabase(name) { database ->
+                assertEquals(second, database.aiModelDao().get("second"))
+                assertNull(database.aiModelDao().get("first"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun missingMigrationsRecreateAllTablesOnDowngrade() = runTest {
+        val name = "migration-${UUID.randomUUID()}.db"
+        try {
+            withDatabase(name) { it.aiModelDao().upsert(model("legacy")) }
+            BundledSQLiteDriver().open(context.getDatabasePath(name).absolutePath).use {
+                it.execSQL("CREATE TABLE obsolete_cache (id INTEGER PRIMARY KEY)")
+                it.execSQL("PRAGMA user_version = 2")
+            }
+            withDatabase(name) { database ->
+                assertNull(database.aiModelDao().get("legacy"))
+                database.aiModelDao().upsert(model("new"))
+                assertEquals(model("new"), database.aiModelDao().get("new"))
+            }
+            BundledSQLiteDriver().open(context.getDatabasePath(name).absolutePath).use {
+                it.prepare("SELECT name FROM sqlite_master WHERE name = 'obsolete_cache'").use { statement ->
+                    assertFalse(statement.step())
+                }
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun applicationProvidesOneDatabaseAndAiModelDao() {
+        val component = AndroidApplicationComponent.from(context)
+        assertSame(component.database, component.database)
+        assertSame(component.aiModelDao, component.aiModelDao)
+        assertSame(component.database.aiModelDao(), component.aiModelDao)
+    }
+
+    private fun model(id: String) = AiModelEntity(
+        id = id,
+        name = "Test model",
+        publisher = "Test publisher",
+        description = "A model for testing",
+        parameterCount = 4_000_000_000L,
+        variant = "it",
+        quantization = "int4",
+        sizeBytes = 3_000_000_000L,
+        contextLength = 32768,
+        license = "Apache-2.0",
+        capabilities = listOf("text", "image,vision", "日本語"),
+        supportedBackends = listOf("cpu", "gpu"),
+        minLiteRtLmVersion = "0.20.1",
+        requiresAuthentication = true,
+        downloadUrl = "https://example.com/model.litertlm",
+    )
+
+    private suspend fun withDatabase(
+        name: String,
+        block: suspend (ScopAiDatabase) -> Unit,
+    ) {
+        val database = createScopAiDatabase(
+            Room.databaseBuilder(context, ScopAiDatabase::class.java, name),
+            Dispatchers.IO,
+        )
+        try {
+            block(database)
+        } finally {
+            database.close()
+        }
+    }
+}

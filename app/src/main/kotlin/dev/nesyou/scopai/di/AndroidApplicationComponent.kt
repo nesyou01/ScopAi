@@ -6,6 +6,8 @@ import dev.nesyou.scopai.ScopAiApplication
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
 import dev.nesyou.scopai.data.models.di.DataModelsComponent
+import dev.nesyou.scopai.data.models.local.daos.AiModelDao
+import dev.nesyou.scopai.database.ScopAiDatabase
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Component
@@ -15,7 +17,9 @@ import me.tatarka.inject.annotations.Provides
 @Component
 abstract class AndroidApplicationComponent(
     @get:Provides val application: Application,
-) : DataModelsComponent {
+) : DataModelsComponent, DatabaseComponent {
+    abstract val database: ScopAiDatabase
+    abstract val aiModelDao: AiModelDao
     abstract val context: Context
     abstract val modelRepository: ModelRepository
 
