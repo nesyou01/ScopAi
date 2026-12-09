@@ -13,15 +13,28 @@ data class AiModelEntity(
     val name: String,
     val publisher: String,
     val description: String,
-    @ColumnInfo(name = "parameter_count") val parameterCount: Long,
+    @ColumnInfo(name = "parameter_count")
+    val parameterCount: Long,
     val variant: String,
     val quantization: String?,
-    @ColumnInfo(name = "size_bytes") val sizeBytes: Long,
-    @ColumnInfo(name = "context_length") val contextLength: Int?,
+    @ColumnInfo(name = "size_bytes")
+    val sizeBytes: Long,
+    @ColumnInfo(name = "context_length")
+    val contextLength: Int?,
     val license: String,
     val capabilities: List<String>,
-    @ColumnInfo(name = "supported_backends") val supportedBackends: List<String>,
-    @ColumnInfo(name = "min_litert_lm_version") val minLiteRtLmVersion: String?,
-    @ColumnInfo(name = "requires_authentication") val requiresAuthentication: Boolean,
-    @ColumnInfo(name = "download_url") val downloadUrl: String,
+    @ColumnInfo(name = "supported_backends")
+    val supportedBackends: List<String>,
+    @ColumnInfo(name = "min_litert_lm_version")
+    val minLiteRtLmVersion: String?,
+    @ColumnInfo(name = "requires_authentication")
+    val requiresAuthentication: Boolean,
+    @ColumnInfo(name = "download_url")
+    val downloadUrl: String,
+    @ColumnInfo(name = "download_state", defaultValue = "'NOT_DOWNLOADED'")
+    val downloadState: DownloadState = DownloadState.NOT_DOWNLOADED,
+    @ColumnInfo(name = "downloaded_bytes", defaultValue = "0")
+    val downloadedBytes: Long = 0L,
+    @ColumnInfo(name = "local_path", defaultValue = "NULL")
+    val localPath: String? = null,
 )

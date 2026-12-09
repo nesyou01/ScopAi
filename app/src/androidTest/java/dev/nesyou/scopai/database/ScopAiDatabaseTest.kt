@@ -9,6 +9,7 @@ import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
 import dev.nesyou.scopai.data.models.local.AiModelDatabaseCallback
 import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
+import dev.nesyou.scopai.data.models.local.entities.DownloadState
 import dev.nesyou.scopai.di.AndroidApplicationComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -34,6 +35,9 @@ class ScopAiDatabaseTest {
             contextLength = null,
             minLiteRtLmVersion = null,
             capabilities = emptyList(),
+            downloadState = DownloadState.PAUSED,
+            downloadedBytes = 2_500_000_000L,
+            localPath = "/models/second.litertlm.part",
         )
         try {
             withDatabase(name) { database ->
@@ -93,6 +97,9 @@ class ScopAiDatabaseTest {
                 val qwen = checkNotNull(dao.get("qwen3-0.6b"))
                 assertEquals("Qwen 3 0.6B", qwen.name)
                 assertEquals(600_000_000L, qwen.parameterCount)
+                assertEquals(DownloadState.NOT_DOWNLOADED, qwen.downloadState)
+                assertEquals(0L, qwen.downloadedBytes)
+                assertNull(qwen.localPath)
                 val gemma = checkNotNull(dao.get("gemma-4-e4b-it"))
                 assertEquals(3_654_467_584L, gemma.sizeBytes)
                 assertNull(gemma.quantization)

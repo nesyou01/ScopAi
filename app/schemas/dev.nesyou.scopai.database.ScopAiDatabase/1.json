@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "7ff9d6f9dea0627c77732231325e22d5",
+    "identityHash": "21895420c1af096538843d17d7502571",
     "entities": [
       {
         "tableName": "ai_models",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `publisher` TEXT NOT NULL, `description` TEXT NOT NULL, `parameter_count` INTEGER NOT NULL, `variant` TEXT NOT NULL, `quantization` TEXT, `size_bytes` INTEGER NOT NULL, `context_length` INTEGER, `license` TEXT NOT NULL, `capabilities` TEXT NOT NULL, `supported_backends` TEXT NOT NULL, `min_litert_lm_version` TEXT, `requires_authentication` INTEGER NOT NULL, `download_url` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `publisher` TEXT NOT NULL, `description` TEXT NOT NULL, `parameter_count` INTEGER NOT NULL, `variant` TEXT NOT NULL, `quantization` TEXT, `size_bytes` INTEGER NOT NULL, `context_length` INTEGER, `license` TEXT NOT NULL, `capabilities` TEXT NOT NULL, `supported_backends` TEXT NOT NULL, `min_litert_lm_version` TEXT, `requires_authentication` INTEGER NOT NULL, `download_url` TEXT NOT NULL, `download_state` TEXT NOT NULL DEFAULT 'NOT_DOWNLOADED', `downloaded_bytes` INTEGER NOT NULL DEFAULT 0, `local_path` TEXT DEFAULT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -94,6 +94,26 @@
             "columnName": "download_url",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "downloadState",
+            "columnName": "download_state",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'NOT_DOWNLOADED'"
+          },
+          {
+            "fieldPath": "downloadedBytes",
+            "columnName": "downloaded_bytes",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "localPath",
+            "columnName": "local_path",
+            "affinity": "TEXT",
+            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -106,7 +126,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7ff9d6f9dea0627c77732231325e22d5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '21895420c1af096538843d17d7502571')"
     ]
   }
 }

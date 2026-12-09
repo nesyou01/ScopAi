@@ -21,7 +21,7 @@ class AiModelDatabaseCallback(
         // Use the opening connection: DAO calls would re-enter database initialization.
         connection.prepare(
             """
-            INSERT INTO ai_models (
+            INSERT OR IGNORE INTO ai_models (
                 id, name, publisher, description, parameter_count, variant,
                 quantization, size_bytes, context_length, license, capabilities,
                 supported_backends, min_litert_lm_version, requires_authentication, download_url
