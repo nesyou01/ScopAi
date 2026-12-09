@@ -7,8 +7,11 @@ import kotlin.coroutines.CoroutineContext
 fun createScopAiDatabase(
     builder: RoomDatabase.Builder<ScopAiDatabase>,
     queryContext: CoroutineContext,
+    callbacks: Set<RoomDatabase.Callback> = emptySet(),
 ): ScopAiDatabase =
-    builder.setDriver(BundledSQLiteDriver())
+    builder.apply {
+        callbacks.forEach { addCallback(it) }
+    }.setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(queryContext)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()

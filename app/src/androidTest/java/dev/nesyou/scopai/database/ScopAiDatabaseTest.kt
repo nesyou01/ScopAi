@@ -5,10 +5,14 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.nesyou.scopai.data.core.AppDispatchers
+import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
+import dev.nesyou.scopai.data.models.local.AiModelDatabaseCallback
 import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
 import dev.nesyou.scopai.di.AndroidApplicationComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -81,6 +85,31 @@ class ScopAiDatabaseTest {
     }
 
     @Test
+    fun catalogIsAvailableOnFirstQueryAndNotReseededOnReopen() = runTest {
+        val name = "seed-${UUID.randomUUID()}.db"
+        try {
+            withDatabase(name, seed = true) { database ->
+                val dao = database.aiModelDao()
+                val qwen = checkNotNull(dao.get("qwen3-0.6b"))
+                assertEquals("Qwen 3 0.6B", qwen.name)
+                assertEquals(600_000_000L, qwen.parameterCount)
+                val gemma = checkNotNull(dao.get("gemma-4-e4b-it"))
+                assertEquals(3_654_467_584L, gemma.sizeBytes)
+                assertNull(gemma.quantization)
+                assertEquals(true, "audio" in gemma.capabilities)
+                dao.upsert(qwen.copy(name = "Locally updated"))
+                dao.delete("gemma-4-e4b-it")
+            }
+            withDatabase(name, seed = true) { database ->
+                assertEquals("Locally updated", database.aiModelDao().get("qwen3-0.6b")?.name)
+                assertNull(database.aiModelDao().get("gemma-4-e4b-it"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
     fun applicationProvidesOneDatabaseAndAiModelDao() {
         val component = AndroidApplicationComponent.from(context)
         assertSame(component.database, component.database)
@@ -108,10 +137,13 @@ class ScopAiDatabaseTest {
 
     private suspend fun withDatabase(
         name: String,
+        seed: Boolean = false,
         block: suspend (ScopAiDatabase) -> Unit,
     ) {
         val database = createScopAiDatabase(
-            Room.databaseBuilder(context, ScopAiDatabase::class.java, name),
+            Room.databaseBuilder(context, ScopAiDatabase::class.java, name).apply {
+                if (seed) addCallback(AiModelDatabaseCallback(AssetModelDataSource(context, AppDispatchers(), Json)))
+            },
             Dispatchers.IO,
         )
         try {

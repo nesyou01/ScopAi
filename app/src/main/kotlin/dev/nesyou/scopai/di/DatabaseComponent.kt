@@ -2,6 +2,7 @@ package dev.nesyou.scopai.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
 import dev.nesyou.scopai.data.models.local.daos.AiModelDao
@@ -12,7 +13,11 @@ import me.tatarka.inject.annotations.Provides
 interface DatabaseComponent {
     @Provides
     @Singleton
-    fun provideDatabase(context: Context, appDispatchers: AppDispatchers): ScopAiDatabase =
+    fun provideDatabase(
+        context: Context,
+        appDispatchers: AppDispatchers,
+        databaseCallbacks: Set<RoomDatabase.Callback>,
+    ): ScopAiDatabase =
         createScopAiDatabase(
             Room.databaseBuilder(
                 context.applicationContext,
@@ -20,6 +25,7 @@ interface DatabaseComponent {
                 ScopAiDatabase.FILE_NAME,
             ),
             appDispatchers.io,
+            callbacks = databaseCallbacks,
         )
 
     @Provides
