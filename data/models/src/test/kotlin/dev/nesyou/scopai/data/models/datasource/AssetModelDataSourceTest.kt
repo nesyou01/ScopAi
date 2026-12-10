@@ -54,9 +54,9 @@ class AssetModelDataSourceTest {
         assertNull(gemma.minLiteRtLmVersion)
         assertTrue("audio" in gemma.capabilities)
 
-        val lightweightGemma = models.first { it.id == "gemma-3-270m-it" }
-        assertNull(lightweightGemma.contextLength)
-        assertTrue(lightweightGemma.requiresAuthentication)
+        assertTrue("Bundled models must download without authentication", models.none { it.requiresAuthentication })
+        val gatedModelIds = setOf("functiongemma-270m-mobile-actions", "gemma-3-270m-it", "gemma-3-1b-it")
+        assertTrue("Gated models must be excluded", models.none { it.id in gatedModelIds })
     }
 
     @Test
