@@ -2,14 +2,16 @@ package dev.nesyou.scopai.ui.chat.components
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.text.format.Formatter
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,7 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.ui.chat.R
-import java.text.NumberFormat
+import dev.nesyou.scopai.ui.core.formatting.rememberFormatInteger
+import dev.nesyou.scopai.ui.core.formatting.rememberFormatParameterCount
+import dev.nesyou.scopai.ui.core.formatting.rememberFormatShortFileSize
 import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
@@ -51,12 +55,21 @@ internal fun ModelCard(
     var optionsExpanded by rememberSaveable(model.id) { mutableStateOf(false) }
     var showDetails by rememberSaveable(model.id) { mutableStateOf(false) }
     val context = LocalContext.current
-    val size = remember(context, model) {
-        Formatter.formatShortFileSize(context, model.sizeBytes)
+    val size = rememberFormatShortFileSize(model.sizeBytes)
+    val parameters = rememberFormatParameterCount(model.parameterCount)
+    val metadata = remember(model.publisher, parameters, model.variant) {
+        "${model.publisher} · $parameters · ${model.variant}"
     }
+    val fileMetadata = remember(size, model.quantization) {
+        model.quantization?.let { "$size · $it" } ?: size
+    }
+    val initial = remember(model.publisher) { model.publisher.take(1).uppercase() }
 
     if (showDetails) {
-        ModelDetailsDialog(model = model, onDismiss = { showDetails = false })
+        ModelDetailsDialog(
+            model = model,
+            onDismiss = { showDetails = false }
+        )
     }
 
     Surface(
@@ -67,7 +80,6 @@ internal fun ModelCard(
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -81,7 +93,7 @@ internal fun ModelCard(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = model.publisher.take(1).uppercase(),
+                            text = initial,
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -97,12 +109,7 @@ internal fun ModelCard(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = listOf(
-                            model.publisher,
-                            formatParameters(model.parameterCount),
-                            model.variant
-                        )
-                            .joinToString(" · "),
+                        text = metadata,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -120,11 +127,12 @@ internal fun ModelCard(
                 }
             }
 
-            if (optionsExpanded) {
+            AnimatedVisibility(visible = optionsExpanded) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.padding(top = 16.dp)
                 ) {
                     Column(Modifier.padding(8.dp)) {
                         ModelOption(
@@ -146,16 +154,24 @@ internal fun ModelCard(
                 }
             }
 
+            Spacer(Modifier.height(16.dp))
+
             Text(
-                text = listOfNotNull(size, model.quantization).joinToString(" · "),
+                text = fileMetadata,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            Spacer(Modifier.height(12.dp))
+
             Text(
                 text = stringResource(SharedR.string.model_available),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
+
+            Spacer(Modifier.height(16.dp))
+
             OutlinedButton(
                 onClick = {},
                 enabled = false,
@@ -201,6 +217,12 @@ private fun ModelOption(
 
 @Composable
 private fun ModelDetailsDialog(model: AiModel, onDismiss: () -> Unit) {
+    val size = rememberFormatShortFileSize(model.sizeBytes)
+    val parameters = rememberFormatParameterCount(model.parameterCount)
+    val contextLength = model.contextLength?.let { rememberFormatInteger(it) }
+    val capabilities = remember(model.capabilities) { model.capabilities.joinToString(", ") }
+    val backends = remember(model.supportedBackends) { model.supportedBackends.joinToString(", ") }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(model.name) },
@@ -213,11 +235,11 @@ private fun ModelDetailsDialog(model: AiModel, onDismiss: () -> Unit) {
                 Text(model.id, style = MaterialTheme.typography.bodySmall)
                 ModelDetail(
                     stringResource(SharedR.string.model_size),
-                    Formatter.formatShortFileSize(LocalContext.current, model.sizeBytes)
+                    size
                 )
                 ModelDetail(
                     stringResource(SharedR.string.model_parameters),
-                    formatParameters(model.parameterCount)
+                    parameters
                 )
                 model.quantization?.let {
                     ModelDetail(
@@ -225,23 +247,23 @@ private fun ModelDetailsDialog(model: AiModel, onDismiss: () -> Unit) {
                         it
                     )
                 }
-                model.contextLength?.let {
+                contextLength?.let {
                     ModelDetail(
                         stringResource(SharedR.string.model_context),
-                        NumberFormat.getIntegerInstance().format(it)
+                        it
                     )
                 }
                 ModelDetail(stringResource(SharedR.string.model_license), model.license)
                 if (model.capabilities.isNotEmpty()) {
                     ModelDetail(
                         stringResource(SharedR.string.model_capabilities),
-                        model.capabilities.joinToString(", ")
+                        capabilities
                     )
                 }
                 if (model.supportedBackends.isNotEmpty()) {
                     ModelDetail(
                         stringResource(SharedR.string.model_backends),
-                        model.supportedBackends.joinToString(", ")
+                        backends
                     )
                 }
                 model.minLiteRtLmVersion?.let {
@@ -267,14 +289,5 @@ private fun ModelDetail(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(value, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-private fun formatParameters(count: Long): String {
-    val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }
-    return if (count >= 100_000_000L) {
-        format.format(count / 1_000_000_000.0) + "B"
-    } else {
-        format.format(count / 1_000_000.0) + "M"
     }
 }
