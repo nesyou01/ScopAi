@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.runtime.CircuitContext
@@ -30,6 +34,7 @@ import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import me.tatarka.inject.annotations.Inject
+import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Inject
 class ChatUiFactory : Ui.Factory {
@@ -50,7 +55,20 @@ fun ChatUi(
     if (showModels) {
         AiModelsBottomSheet(
             models = state.models,
+            onEvent = state.eventSink,
             onDismissRequest = { showModels = false },
+        )
+    }
+
+    if (state.downloadActionFailed) {
+        AlertDialog(
+            onDismissRequest = { state.eventSink(ChatEvent.DismissDownloadError) },
+            text = { Text(stringResource(SharedR.string.model_download_action_failed)) },
+            confirmButton = {
+                TextButton(onClick = { state.eventSink(ChatEvent.DismissDownloadError) }) {
+                    Text(stringResource(SharedR.string.close))
+                }
+            },
         )
     }
 

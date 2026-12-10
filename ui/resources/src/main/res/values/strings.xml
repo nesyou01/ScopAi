@@ -67,4 +67,21 @@
     <string name="model_backends">Supported backends</string>
     <string name="model_min_runtime">Minimum LiteRT-LM version</string>
     <string name="model_auth_required">Downloading this model requires authentication.</string>
+    <string name="model_download_queued">Queued · unmetered downloads only</string>
+    <string name="model_download_running">Downloading</string>
+    <string name="model_download_waiting">Waiting for a connection or an unmetered network.</string>
+    <string name="model_download_canceling">Canceling…</string>
+    <string name="model_download_cancel">Cancel</string>
+    <string name="model_download_retry">Retry</string>
+    <string name="model_download_progress">Download progress for %1$s</string>
+    <string name="model_download_action_description">%1$s %2$s</string>
+    <string name="model_download_bytes">%1$s / %2$s</string>
+    <string name="model_download_action_failed">Couldn’t update the download. Please try again.</string>
+    <string name="model_download_error_network">Download interrupted. Check your connection and try again.</string>
+    <string name="model_download_error_http">The server couldn’t provide this model. Try again later.</string>
+    <string name="model_download_error_space">Not enough storage. Free some space and try again.</string>
+    <string name="model_download_error_storage">Model storage is unavailable. Check your storage and try again.</string>
+    <string name="model_download_error_file">The downloaded file is incomplete or invalid. Try again.</string>
+    <string name="model_download_error_start">Couldn’t start the download. Check your connection and storage.</string>
+    <string name="model_download_error_cleanup">Couldn’t finish canceling. Try again.</string>
 </resources>

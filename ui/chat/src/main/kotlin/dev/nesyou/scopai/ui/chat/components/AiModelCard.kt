@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,7 +22,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
+import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.chat.R
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatInteger
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatParameterCount
@@ -51,6 +50,7 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 internal fun ModelCard(
     model: AiModel,
     modifier: Modifier = Modifier,
+    onEvent: (ChatEvent) -> Unit = {},
 ) {
     var optionsExpanded by rememberSaveable(model.id) { mutableStateOf(false) }
     var showDetails by rememberSaveable(model.id) { mutableStateOf(false) }
@@ -164,32 +164,7 @@ internal fun ModelCard(
 
             Spacer(Modifier.height(12.dp))
 
-            Text(
-                text = stringResource(SharedR.string.model_available),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            OutlinedButton(
-                onClick = {},
-                enabled = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    disabledContentColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                ),
-            ) {
-                Text(
-                    text = stringResource(SharedR.string.model_download),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+            ModelDownloadControls(model = model, onEvent = onEvent)
         }
     }
 }
@@ -268,9 +243,6 @@ private fun ModelDetailsDialog(model: AiModel, onDismiss: () -> Unit) {
                 }
                 model.minLiteRtLmVersion?.let {
                     ModelDetail(stringResource(SharedR.string.model_min_runtime), it)
-                }
-                if (model.requiresAuthentication) {
-                    Text(stringResource(SharedR.string.model_auth_required))
                 }
             }
         },

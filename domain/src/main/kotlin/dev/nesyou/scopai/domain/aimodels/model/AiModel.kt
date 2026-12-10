@@ -18,4 +18,5 @@ data class AiModel(
     val minLiteRtLmVersion: String?,
     val requiresAuthentication: Boolean,
     val downloadUrl: String,
+    val download: ModelDownload = ModelDownload(),
 )

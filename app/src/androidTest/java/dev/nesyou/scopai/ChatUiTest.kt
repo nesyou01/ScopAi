@@ -3,6 +3,7 @@ package dev.nesyou.scopai
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -26,7 +27,7 @@ class ChatUiTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun modelSheetDisplaysTheLocalCatalogWithoutDownloadActions() = runTest {
+    fun modelSheetDisplaysTheLocalCatalogWithPublicDownloadActions() = runTest {
         val application = compose.activity.application as ScopAiApplication
         val first = application.component.modelRepository.getModels().first().first()
 
@@ -35,7 +36,7 @@ class ChatUiTest {
             compose.onAllNodesWithText(first.name).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(first.name).assertIsDisplayed()
-        compose.onAllNodesWithText("Download")[0].assertIsNotEnabled()
+        compose.onAllNodesWithText("Download")[0].assertIsEnabled()
         compose.onNodeWithText("Use model").assertDoesNotExist()
         compose.onNodeWithContentDescription("More options for ${first.name}").performClick()
         compose.onNodeWithText("Copy model ID").assertIsDisplayed()
@@ -59,8 +60,8 @@ class ChatUiTest {
 
     @Test
     fun welcomeExplainsThatNoModelIsConnected() {
-        compose.onNodeWithText("Everyday").assertIsDisplayed()
-        compose.onNodeWithText("A little help.\nAll yours.").assertIsDisplayed()
+        compose.onNodeWithText("Choose AI model").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("A little help.\nAll yours.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Demo · no model connected").assertIsDisplayed()
         compose.onNodeWithContentDescription("Send message").assertIsNotEnabled()
     }
@@ -88,9 +89,7 @@ class ChatUiTest {
                 }
             }
         }
-        compose.onNodeWithContentDescription("Send message")
-            .performScrollTo()
-            .assertIsDisplayed()
+        compose.onNodeWithContentDescription("Send message").assertIsDisplayed()
     }
 
     @Test

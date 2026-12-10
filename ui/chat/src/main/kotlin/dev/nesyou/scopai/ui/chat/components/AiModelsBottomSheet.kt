@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.model.ImmutableList
+import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.core.components.AppBottomSheet
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
@@ -31,13 +32,14 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 internal fun AiModelsBottomSheet(
     models: ImmutableList<AiModel>?,
     onDismissRequest: () -> Unit,
+    onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier
     ) {
-        AiModelsContent(models = models)
+        AiModelsContent(models = models, onEvent = onEvent)
     }
 }
 
@@ -45,6 +47,7 @@ internal fun AiModelsBottomSheet(
 internal fun AiModelsContent(
     models: ImmutableList<AiModel>?,
     modifier: Modifier = Modifier,
+    onEvent: (ChatEvent) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -109,6 +112,7 @@ internal fun AiModelsContent(
                 items(models, key = { it.id }) { model ->
                     ModelCard(
                         model = model,
+                        onEvent = onEvent,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

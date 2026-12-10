@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import dev.nesyou.scopai.data.models.local.converters.AiModelConverters
+import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 
 @Entity(tableName = "ai_models")
 @TypeConverters(AiModelConverters::class)
@@ -33,8 +34,14 @@ data class AiModelEntity(
     val downloadUrl: String,
     @ColumnInfo(name = "download_state", defaultValue = "'NOT_DOWNLOADED'")
     val downloadState: DownloadState = DownloadState.NOT_DOWNLOADED,
-    @ColumnInfo(name = "downloaded_bytes", defaultValue = "0")
-    val downloadedBytes: Long = 0L,
     @ColumnInfo(name = "local_path", defaultValue = "NULL")
     val localPath: String? = null,
+    @ColumnInfo(name = "download_id", defaultValue = "NULL")
+    val downloadId: Long? = null,
+    @ColumnInfo(name = "download_token", defaultValue = "NULL")
+    val downloadToken: String? = null,
+    @ColumnInfo(name = "total_bytes", defaultValue = "NULL")
+    val totalBytes: Long? = null,
+    @ColumnInfo(name = "download_failure", defaultValue = "NULL")
+    val downloadFailure: DownloadFailure? = null,
 )
