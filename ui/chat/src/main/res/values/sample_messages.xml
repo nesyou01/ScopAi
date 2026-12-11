@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_user_message">Help me plan a calmer morning. I have about 30 minutes.</string>
+    <string name="sample_assistant_name">ScopAi</string>
+    <string name="sample_assistant_initial">S</string>
+    <string name="sample_assistant_message">Let’s keep it simple. Here’s a little room to breathe:\n\n5 min · Ease into the day\nDrink some water and leave your phone aside.\n\n10 min · Get moving\nStretch or take a short walk.\n\n15 min · Make space\nHave breakfast and choose one priority.\n\nWould you like a version for busy workdays?</string>
+    <string name="sample_response_label">Sample response</string>
+    <string name="sample_copy_response">Copy response</string>
+</resources>

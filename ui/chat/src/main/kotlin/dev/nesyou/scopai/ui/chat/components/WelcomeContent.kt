@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,14 +33,15 @@ internal fun WelcomeContent(
     val explorePrompt = stringResource(SharedR.string.explore_prompt)
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .verticalScroll(rememberScrollState()),
     ) {
         Column(
             modifier = Modifier
                 .padding(horizontal = ScreenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            WelcmeChatModelActions(
+            ChatModelActions(
                 onChooseModel = onChooseModel,
                 selectedModelName = selectedModelName,
                 modifier = Modifier

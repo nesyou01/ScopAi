@@ -23,7 +23,7 @@ import dev.nesyou.scopai.ui.chat.R
 import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
-internal fun WelcmeChatModelActions(
+internal fun ChatModelActions(
     onChooseModel: () -> Unit,
     modifier: Modifier = Modifier,
     selectedModelName: String? = null,

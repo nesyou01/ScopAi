@@ -1,28 +1,31 @@
 package dev.nesyou.scopai.ui.chat
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import dev.nesyou.scopai.ui.chat.components.AssistantMessage
 import dev.nesyou.scopai.ui.chat.components.MessageComposer
-import dev.nesyou.scopai.ui.chat.components.WelcomeContent
+import dev.nesyou.scopai.ui.chat.components.UserMessage
 import dev.nesyou.scopai.ui.core.components.LargeLayout
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
+import dev.nesyou.scopai.ui.core.theme.ScreenVerticalPadding
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import me.tatarka.inject.annotations.Inject
 
@@ -50,14 +53,15 @@ fun ChatUi(
         Box(
             modifier = Modifier
                 .weight(1F)
-                .verticalScroll(rememberScrollState())
                 .padding(top = 16.dp, bottom = 8.dp),
         ) {
-            WelcomeContent(
-                onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
-                onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
-                selectedModelName = state.selectedModel?.name,
-            )
+//            WelcomeContent(
+//                onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
+//                onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
+//                selectedModelName = state.selectedModel?.name,
+//            )
+
+            Chat()
         }
 
         MessageComposer(
@@ -66,6 +70,36 @@ fun ChatUi(
                 .fillMaxWidth()
                 .padding(horizontal = ScreenHorizontalPadding),
         )
+    }
+}
+
+@Composable
+private fun Chat(
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(ScreenHorizontalPadding, ScreenVerticalPadding),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        item {
+            Box(
+                modifier = Modifier.fillParentMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                UserMessage(
+                    message = stringResource(R.string.sample_user_message),
+                    modifier = Modifier
+                        .fillMaxWidth(0.88f),
+                )
+            }
+        }
+
+        item {
+            AssistantMessage(
+                message = stringResource(R.string.sample_assistant_message),
+            )
+        }
     }
 }
 
