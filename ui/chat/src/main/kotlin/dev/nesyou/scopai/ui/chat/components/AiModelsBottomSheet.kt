@@ -25,7 +25,7 @@ import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.chat.ChatEvent
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
 import dev.nesyou.scopai.ui.core.components.AppBottomSheet
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
@@ -35,7 +35,7 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 internal fun AiModelsBottomSheet(
     models: ImmutableList<AiModel>?,
     onDismissRequest: () -> Unit,
-    onEvent: (ChatEvent) -> Unit,
+    onEvent: (AiModelsEvent) -> Unit,
     modifier: Modifier = Modifier,
     selectedModelId: String? = null,
 ) {
@@ -51,7 +51,7 @@ internal fun AiModelsBottomSheet(
 internal fun AiModelsContent(
     models: ImmutableList<AiModel>?,
     modifier: Modifier = Modifier,
-    onEvent: (ChatEvent) -> Unit = {},
+    onEvent: (AiModelsEvent) -> Unit = {},
     selectedModelId: String? = null,
 ) {
     val sortedModels = remember(models) {

@@ -1,20 +1,19 @@
 package dev.nesyou.scopai.ui.chat
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.slack.circuit.overlay.LocalOverlayHost
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsOverlay
 import dev.nesyou.scopai.ui.navigation.ChatScreen
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Inject
 
@@ -25,44 +24,51 @@ class ChatPresenter(
 ) : Presenter<ChatState> {
     @Composable
     override fun present(): ChatState {
-        val models by remember { modelRepository.getModels() }
+        val models = remember { modelRepository.getModels() }
             .collectAsStateWithLifecycle(initialValue = null)
         val scope = rememberCoroutineScope()
-        var downloadActionFailed by remember { mutableStateOf(false) }
-        val selectedModel by remember { modelRepository.getSelectedModel() }
+        val selectedModel = remember { modelRepository.getSelectedModel() }
             .collectAsStateWithLifecycle(initialValue = null)
 
-        return ChatState(
-            models = models,
-            downloadActionFailed = downloadActionFailed,
-            selectedModel = selectedModel,
-            eventSink = { event ->
-                if (event == ChatEvent.DismissDownloadError) {
-                    downloadActionFailed = false
-                } else {
-                    scope.launch {
-                        downloadActionFailed = false
-                        try {
-                            when (event) {
-                                is ChatEvent.DownloadModel -> modelDownloads.download(event.modelId)
-                                is ChatEvent.CancelDownload -> modelDownloads.cancel(event.modelId)
-                                is ChatEvent.RetryDownload -> modelDownloads.retry(event.modelId)
-                                is ChatEvent.DeleteModel -> {
-                                    modelRepository.clearSelectedModel(event.modelId)
-                                    modelDownloads.delete(event.modelId)
-                                }
+        val overlayHost = LocalOverlayHost.current
 
-                                is ChatEvent.UseModel -> modelRepository.selectModel(event.modelId)
-                                ChatEvent.DismissDownloadError -> Unit
-                            }
-                        } catch (error: Exception) {
-                            if (error is CancellationException) throw error
-                            downloadActionFailed = true
+        fun handleEvent(event: ChatEvent) {
+
+            scope.launch {
+                when (event) {
+                    ChatEvent.ShowModels ->
+                        handleModelEvent {
+                            overlayHost.show(AiModelsOverlay(models, selectedModel))
                         }
-                    }
                 }
-            },
+
+            }
+        }
+
+        return ChatState(
+            models = models.value,
+            selectedModel = selectedModel.value,
+            eventSink = ::handleEvent,
         )
+    }
+
+    private suspend fun handleModelEvent(block: suspend () -> AiModelsEvent) {
+        try {
+            when (val result = block()) {
+                is AiModelsEvent.Download -> modelDownloads.download(result.modelId)
+                is AiModelsEvent.Cancel -> modelDownloads.cancel(result.modelId)
+                is AiModelsEvent.Retry -> modelDownloads.retry(result.modelId)
+                is AiModelsEvent.Remove -> {
+                    modelRepository.clearSelectedModel(result.modelId)
+                    modelDownloads.delete(result.modelId)
+                }
+
+                is AiModelsEvent.Use -> modelRepository.selectModel(result.modelId)
+                AiModelsEvent.Dismiss -> Unit
+            }
+        } catch (_: Exception) {
+
+        }
     }
 }
 

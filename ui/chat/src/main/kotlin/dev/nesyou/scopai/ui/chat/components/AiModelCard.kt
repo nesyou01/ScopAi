@@ -45,8 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
-import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatInteger
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatParameterCount
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatShortFileSize
@@ -56,7 +56,7 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 internal fun ModelCard(
     model: AiModel,
     modifier: Modifier = Modifier,
-    onEvent: (ChatEvent) -> Unit = {},
+    onEvent: (AiModelsEvent) -> Unit = {},
     isSelected: Boolean = false,
 ) {
     var optionsExpanded by rememberSaveable(model.id) { mutableStateOf(false) }
@@ -180,7 +180,7 @@ internal fun ModelCard(
                                 contentColor = MaterialTheme.colorScheme.error,
                                 onClick = {
                                     optionsExpanded = false
-                                    onEvent(ChatEvent.DeleteModel(model.id))
+                                    onEvent(AiModelsEvent.Remove(model.id))
                                 },
                             )
                         }

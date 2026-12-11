@@ -2,6 +2,7 @@ package dev.nesyou.scopai
 
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -16,13 +17,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.slack.circuit.overlay.ContentWithOverlays
+import com.slack.circuit.overlay.LocalOverlayState
+import com.slack.circuit.overlay.OverlayState
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.chat.ChatState
-import dev.nesyou.scopai.ui.chat.ChatUi
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,9 +41,16 @@ class ChatUiTest {
         val first = application.component.modelRepository.getModels().first().first()
             .copy(download = ModelDownload())
         val models = mutableStateOf(ImmutableList(first))
+        var overlayState = OverlayState.UNAVAILABLE
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                GrainAITheme { ChatUi(ChatState(models = models.value)) }
+                GrainAITheme {
+                    ContentWithOverlays {
+                        val currentOverlayState = LocalOverlayState.current
+                        SideEffect { overlayState = currentOverlayState }
+                        ModelSheetTestContent(models.value)
+                    }
+                }
             }
         }
 
@@ -49,6 +59,7 @@ class ChatUiTest {
             compose.onAllNodesWithText(first.name).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(first.name).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(OverlayState.SHOWING, overlayState) }
         compose.onAllNodesWithText("Download")[0].assertIsEnabled()
         compose.onNodeWithText("Use model").assertDoesNotExist()
         compose.onNodeWithContentDescription("More options for ${first.name}").performClick()
@@ -90,7 +101,9 @@ class ChatUiTest {
                     androidx.compose.foundation.layout.Box(
                         androidx.compose.ui.Modifier.height(180.dp),
                     ) {
-                        dev.nesyou.scopai.ui.chat.ChatUi(dev.nesyou.scopai.ui.chat.ChatState(models = null))
+                        ContentWithOverlays {
+                            dev.nesyou.scopai.ui.chat.ChatUi(dev.nesyou.scopai.ui.chat.ChatState(models = null))
+                        }
                     }
                 }
             }

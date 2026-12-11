@@ -26,15 +26,15 @@ import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
-import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.chat.R
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatShortFileSize
 import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
 internal fun ModelDownloadControls(
     model: AiModel,
-    onEvent: (ChatEvent) -> Unit,
+    onEvent: (AiModelsEvent) -> Unit,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
 ) {
@@ -103,11 +103,11 @@ internal fun ModelDownloadControls(
         Button(
             onClick = {
                 val event = when (status) {
-                    DownloadStatus.NOT_DOWNLOADED -> ChatEvent.DownloadModel(model.id)
-                    DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING, DownloadStatus.PAUSED -> ChatEvent.CancelDownload(model.id)
-                    DownloadStatus.FAILED -> ChatEvent.RetryDownload(model.id)
-                    DownloadStatus.CANCELING -> if (download.failure != null) ChatEvent.CancelDownload(model.id) else null
-                    DownloadStatus.DOWNLOADED -> ChatEvent.UseModel(model.id)
+                    DownloadStatus.NOT_DOWNLOADED -> AiModelsEvent.Download(model.id)
+                    DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING, DownloadStatus.PAUSED -> AiModelsEvent.Cancel(model.id)
+                    DownloadStatus.FAILED -> AiModelsEvent.Retry(model.id)
+                    DownloadStatus.CANCELING -> if (download.failure != null) AiModelsEvent.Cancel(model.id) else null
+                    DownloadStatus.DOWNLOADED -> AiModelsEvent.Use(model.id)
                 }
                 event?.let(onEvent)
             },

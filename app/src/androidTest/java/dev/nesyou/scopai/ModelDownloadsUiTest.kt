@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.platform.app.InstrumentationRegistry
+import com.slack.circuit.overlay.ContentWithOverlays
 import dev.nesyou.scopai.data.models.downloads.ModelDownloadFiles
 import dev.nesyou.scopai.data.models.local.entities.DownloadState
 import dev.nesyou.scopai.di.AndroidApplicationComponent
@@ -29,9 +30,7 @@ import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.chat.ChatEvent
-import dev.nesyou.scopai.ui.chat.ChatState
-import dev.nesyou.scopai.ui.chat.ChatUi
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -45,36 +44,49 @@ class ModelDownloadsUiTest {
     @Test
     fun publicModelActionsFollowStateAndForwardTheModelId() {
         val download = mutableStateOf(ModelDownload())
-        val events = mutableListOf<ChatEvent>()
+        val events = mutableListOf<AiModelsEvent>()
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                ChatUi(ChatState(ImmutableList(model.copy(download = download.value)), eventSink = events::add))
+                ContentWithOverlays {
+                    ModelSheetTestContent(ImmutableList(model.copy(download = download.value)), events)
+                }
             }
         }
         compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Download").assertIsEnabled().performClick()
-        assertEquals(listOf(ChatEvent.DownloadModel("test")), events)
+        compose.waitUntil(5_000) { events.isNotEmpty() }
+        assertEquals(listOf(AiModelsEvent.Download("test")), events)
         compose.runOnIdle { download.value = ModelDownload(status = DownloadStatus.QUEUED) }
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Cancel").performClick()
-        assertEquals(ChatEvent.CancelDownload("test"), events.last())
+        compose.waitUntil(5_000) { events.lastOrNull() == AiModelsEvent.Cancel("test") }
+        assertEquals(AiModelsEvent.Cancel("test"), events.last())
         compose.runOnIdle {
             download.value = ModelDownload(status = DownloadStatus.FAILED, failure = DownloadFailure.INSUFFICIENT_STORAGE)
         }
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Not enough storage. Free some space and try again.").assertExists()
         compose.onNodeWithText("Retry").performClick()
-        assertEquals(ChatEvent.RetryDownload("test"), events.last())
+        compose.waitUntil(5_000) { events.lastOrNull() == AiModelsEvent.Retry("test") }
+        assertEquals(AiModelsEvent.Retry("test"), events.last())
         compose.runOnIdle {
             download.value = ModelDownload(status = DownloadStatus.CANCELING, failure = DownloadFailure.CLEANUP_FAILED)
         }
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Retry").assertIsEnabled().performClick()
-        assertEquals(ChatEvent.CancelDownload("test"), events.last())
+        compose.waitUntil(5_000) { events.lastOrNull() == AiModelsEvent.Cancel("test") }
+        assertEquals(AiModelsEvent.Cancel("test"), events.last())
         compose.runOnIdle { download.value = ModelDownload(status = DownloadStatus.DOWNLOADED, localPath = "/models/test") }
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Use model").assertIsEnabled()
         compose.onNodeWithContentDescription("More options for Test model").performClick()
         compose.onNodeWithText("Remove").performClick()
-        assertEquals(ChatEvent.DeleteModel("test"), events.last())
+        compose.waitUntil(5_000) { events.lastOrNull() == AiModelsEvent.Remove("test") }
+        assertEquals(AiModelsEvent.Remove("test"), events.last())
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Use model").performClick()
-        assertEquals(ChatEvent.UseModel("test"), events.last())
+        compose.waitUntil(5_000) { events.lastOrNull() == AiModelsEvent.Use("test") }
+        assertEquals(AiModelsEvent.Use("test"), events.last())
         compose.onNodeWithText("Choose your AI").assertDoesNotExist()
     }
 
@@ -82,7 +94,9 @@ class ModelDownloadsUiTest {
     fun progressSupportsUnknownLengthAndFilesLargerThanTwoGiB() {
         val download = mutableStateOf(ModelDownload(status = DownloadStatus.DOWNLOADING, bytesDownloaded = 4_000_000_000))
         compose.activityRule.scenario.onActivity { activity ->
-            activity.setContent { ChatUi(ChatState(ImmutableList(model.copy(download = download.value)))) }
+            activity.setContent {
+                ContentWithOverlays { ModelSheetTestContent(ImmutableList(model.copy(download = download.value))) }
+            }
         }
         compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Download progress for Test model").assert(
@@ -103,7 +117,9 @@ class ModelDownloadsUiTest {
             download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/ready"))
         val available = model.copy(id = "available", name = "Available model")
         compose.activityRule.scenario.onActivity { activity ->
-            activity.setContent { ChatUi(ChatState(ImmutableList(available, ready))) }
+            activity.setContent {
+                ContentWithOverlays { ModelSheetTestContent(ImmutableList(available, ready)) }
+            }
         }
         compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.onNodeWithText("Ready model").assertIsDisplayed()
@@ -161,6 +177,7 @@ class ModelDownloadsUiTest {
             compose.waitUntil(5_000) {
                 runBlocking { dao.get(modelId)?.downloadState == DownloadState.NOT_DOWNLOADED }
             }
+            compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
             compose.onNode(hasScrollToNodeAction())
                 .performScrollToNode(hasContentDescription("Download Downloaded fixture"))
             compose.onNodeWithContentDescription("Download Downloaded fixture").assertIsEnabled()

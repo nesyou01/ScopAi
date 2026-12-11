@@ -5,22 +5,23 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.slack.circuit.overlay.ContentWithOverlays
+import com.slack.circuit.overlay.OverlayHost
+import com.slack.circuit.overlay.ReadOnlyOverlayApi
+import com.slack.circuit.overlay.rememberOverlayHost
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
-import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.chat.ChatPresenter
 import dev.nesyou.scopai.ui.chat.ChatState
+import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,32 +32,36 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.atomic.AtomicInteger
 
+@OptIn(ReadOnlyOverlayApi::class)
 @RunWith(AndroidJUnit4::class)
 class ChatPresenterTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+    private lateinit var overlayHost: OverlayHost
 
     @Test
     fun downloadActionsReachTheServiceAndFailuresRemainVisibleUntilDismissed() {
         val downloads = RecordingDownloads()
-        val repository = object : TestModelRepository() {
+        val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(ImmutableList()) }
         }
         val presenter = ChatPresenter(repository, downloads)
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                val state = presenter.present()
-                SideEffect { latest = state }
+                ContentWithOverlays(overlayHost = rememberOverlayHost().also { overlayHost = it }) {
+                    val state = presenter.present()
+                    SideEffect { latest = state }
+                }
             }
         }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.DownloadModel("one")) }
+        chooseModelAction(latest!!, AiModelsEvent.Download("one"))
         compose.waitUntil(5_000) { downloads.actions.contains("download:one") }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.CancelDownload("one")) }
+        chooseModelAction(latest!!, AiModelsEvent.Cancel("one"))
         compose.waitUntil(5_000) { downloads.actions.contains("cancel:one") }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.RetryDownload("two")) }
+        chooseModelAction(latest!!, AiModelsEvent.Retry("two"))
         compose.waitUntil(5_000) { downloads.actions.contains("retry:two") }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.DownloadModel("fail")) }
+        chooseModelAction(latest!!, AiModelsEvent.Download("fail"))
         compose.waitUntil(5_000) { latest?.downloadActionFailed == true }
         compose.runOnIdle { latest!!.eventSink(ChatEvent.DismissDownloadError) }
         compose.waitUntil(5_000) { latest?.downloadActionFailed == false }
@@ -67,7 +72,7 @@ class ChatPresenterTest {
     fun repositoryUpdatesFollowTheScreenLifecycle() {
         val models = MutableStateFlow(ImmutableList(queuedModel()))
         val subscriptions = AtomicInteger()
-        val repository = object : TestModelRepository() {
+        val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> =
                 models.onStart { subscriptions.incrementAndGet() }
         }
@@ -76,8 +81,10 @@ class ChatPresenterTest {
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                val state = presenter.present()
-                SideEffect { latest = state }
+                ContentWithOverlays(overlayHost = rememberOverlayHost().also { overlayHost = it }) {
+                    val state = presenter.present()
+                    SideEffect { latest = state }
+                }
             }
         }
         compose.waitUntil(5_000) { latest?.models?.size == 1 }
@@ -106,7 +113,7 @@ class ChatPresenterTest {
             download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/active"),
         )
         val catalog = MutableStateFlow(ImmutableList(ready, queuedModel().copy(id = "pending")))
-        val repository = object : TestModelRepository() {
+        val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
         }
         val downloads = RecordingDownloads()
@@ -114,17 +121,19 @@ class ChatPresenterTest {
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                val state = presenter.present()
-                SideEffect { latest = state }
+                ContentWithOverlays(overlayHost = rememberOverlayHost().also { overlayHost = it }) {
+                    val state = presenter.present()
+                    SideEffect { latest = state }
+                }
             }
         }
         compose.waitUntil(5_000) { latest?.models?.size == 2 }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.UseModel("pending")) }
+        chooseModelAction(latest!!, AiModelsEvent.Use("pending"))
         compose.runOnIdle { assertNull(latest!!.selectedModel) }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.UseModel("active")) }
+        chooseModelAction(latest!!, AiModelsEvent.Use("active"))
         compose.waitUntil(5_000) { latest?.selectedModel?.id == "active" }
         downloads.pendingDelete = CompletableDeferred()
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.DeleteModel("active")) }
+        chooseModelAction(latest!!, AiModelsEvent.Remove("active"))
         compose.waitUntil(5_000) { downloads.actions.contains("delete:active") && latest?.selectedModel == null }
         downloads.pendingDelete!!.complete(Unit)
     }
@@ -135,15 +144,17 @@ class ChatPresenterTest {
             download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/active"),
         )
         val catalog = MutableStateFlow(ImmutableList(ready))
-        val repository = object : TestModelRepository(initialSelectedModelId = "active") {
+        val repository = object : FakeModelRepository(initialSelectedModelId = "active") {
             override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
         }
         val presenter = ChatPresenter(repository, RecordingDownloads())
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                val state = presenter.present()
-                SideEffect { latest = state }
+                ContentWithOverlays(overlayHost = rememberOverlayHost().also { overlayHost = it }) {
+                    val state = presenter.present()
+                    SideEffect { latest = state }
+                }
             }
         }
         compose.waitUntil(5_000) { latest?.selectedModel?.name == "Active model" }
@@ -156,28 +167,11 @@ class ChatPresenterTest {
         compose.runOnIdle { assertNull(latest?.selectedModel) }
     }
 
-    private open class TestModelRepository(initialSelectedModelId: String? = null) : ModelRepository {
-        private val selectedModelId = MutableStateFlow(initialSelectedModelId)
-
-        override fun getModels(): Flow<ImmutableList<AiModel>> = flowOf(ImmutableList())
-
-        override fun getSelectedModel(): Flow<AiModel?> = getModels().combine(selectedModelId) { models, id ->
-            models.firstOrNull {
-                it.id == id && it.download.status == DownloadStatus.DOWNLOADED &&
-                    !it.download.localPath.isNullOrBlank()
-            }
-        }
-
-        override suspend fun selectModel(modelId: String) {
-            getModels().first().firstOrNull {
-                it.id == modelId && it.download.status == DownloadStatus.DOWNLOADED &&
-                    !it.download.localPath.isNullOrBlank()
-            }?.let { selectedModelId.value = it.id }
-        }
-
-        override suspend fun clearSelectedModel(modelId: String) {
-            if (selectedModelId.value == modelId) selectedModelId.value = null
-        }
+    private fun chooseModelAction(state: ChatState, event: AiModelsEvent) {
+        compose.runOnIdle { state.eventSink(ChatEvent.ShowModels) }
+        compose.waitUntil(5_000) { overlayHost.currentOverlayData != null }
+        compose.runOnIdle { overlayHost.currentOverlayData!!.finish(event) }
+        compose.waitUntil(5_000) { overlayHost.currentOverlayData == null }
     }
 
     private fun queuedModel() = AiModel(
@@ -207,15 +201,17 @@ class ChatPresenterTest {
     @Test
     fun modelsAreNullUntilTheCatalogEmitsAnEmptyList() {
         val request = CompletableDeferred<ImmutableList<AiModel>>()
-        val repository = object : TestModelRepository() {
+        val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(request.await()) }
         }
         val presenter = ChatPresenter(repository, RecordingDownloads())
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
-                val state = presenter.present()
-                SideEffect { latest = state }
+                ContentWithOverlays(overlayHost = rememberOverlayHost().also { overlayHost = it }) {
+                    val state = presenter.present()
+                    SideEffect { latest = state }
+                }
             }
         }
         compose.runOnIdle {
