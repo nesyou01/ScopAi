@@ -3,6 +3,7 @@ package dev.nesyou.scopai.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import dev.nesyou.scopai.data.chat.local.daos.ChatDao
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
 import dev.nesyou.scopai.data.models.local.daos.AiModelDao
@@ -31,4 +32,8 @@ interface DatabaseComponent {
     @Provides
     @Singleton
     fun provideAiModelDao(database: ScopAiDatabase): AiModelDao = database.aiModelDao()
+
+    @Provides
+    @Singleton
+    fun provideChatDao(database: ScopAiDatabase): ChatDao = database.chatDao()
 }

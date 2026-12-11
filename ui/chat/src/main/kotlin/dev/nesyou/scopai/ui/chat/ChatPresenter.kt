@@ -29,7 +29,6 @@ class ChatPresenter(
         val scope = rememberCoroutineScope()
         val selectedModel = remember { modelRepository.getSelectedModel() }
             .collectAsStateWithLifecycle(initialValue = null)
-
         val overlayHost = LocalOverlayHost.current
 
         fun handleEvent(event: ChatEvent) {

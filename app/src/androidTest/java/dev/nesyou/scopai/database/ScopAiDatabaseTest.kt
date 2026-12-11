@@ -128,7 +128,7 @@ class ScopAiDatabaseTest {
             withDatabase(name) { it.aiModelDao().upsert(model("legacy")) }
             BundledSQLiteDriver().open(context.getDatabasePath(name).absolutePath).use {
                 it.execSQL("CREATE TABLE obsolete_cache (id INTEGER PRIMARY KEY)")
-                it.execSQL("PRAGMA user_version = 2")
+                it.execSQL("PRAGMA user_version = 3")
             }
             withDatabase(name) { database ->
                 assertNull(database.aiModelDao().get("legacy"))

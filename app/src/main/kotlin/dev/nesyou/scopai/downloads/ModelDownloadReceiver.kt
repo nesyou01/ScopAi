@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
 
 class ModelDownloadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -23,7 +24,7 @@ class ModelDownloadReceiver : BroadcastReceiver() {
         val owner = SupervisorJob()
         CoroutineScope(owner + Dispatchers.IO).launch {
             try {
-                withTimeout(8_000) {
+                withTimeout(8_000.milliseconds) {
                     val component = AndroidApplicationComponent.from(context)
                     // Open the app only for notification IDs belonging to our catalog.
                     val known = component.aiModelDao.getDownloads().any { it.downloadId in ids.toSet() }
