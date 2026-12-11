@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.room.RoomDatabase
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
+import dev.nesyou.scopai.data.core.utils.DataStoreFactory
 import dev.nesyou.scopai.data.models.datasource.AssetModelDataSource
 import dev.nesyou.scopai.data.models.downloads.AndroidDownloadManagerClient
 import dev.nesyou.scopai.data.models.downloads.DefaultDownloadProgressObserver
@@ -12,6 +13,8 @@ import dev.nesyou.scopai.data.models.downloads.DefaultModelDownloads
 import dev.nesyou.scopai.data.models.downloads.DownloadManagerClient
 import dev.nesyou.scopai.data.models.downloads.ModelDownloadFiles
 import dev.nesyou.scopai.data.models.local.AiModelDatabaseCallback
+import dev.nesyou.scopai.data.models.local.ModelSettingsDataSource
+import dev.nesyou.scopai.data.models.local.ModelSettingsSerializer
 import dev.nesyou.scopai.data.models.local.daos.AiModelDao
 import dev.nesyou.scopai.data.models.repository.DefaultModelRepository
 import dev.nesyou.scopai.domain.aimodels.repository.DownloadProgressObserver
@@ -23,6 +26,16 @@ import me.tatarka.inject.annotations.Provides
 import java.io.File
 
 interface DataModelsComponent {
+    @Provides
+    @Singleton
+    fun provideModelSettingsDataSource(
+        dataStoreFactory: DataStoreFactory,
+        modelSettingsSerializer: ModelSettingsSerializer,
+    ): ModelSettingsDataSource = dataStoreFactory.create(
+        serializer = modelSettingsSerializer,
+        fileName = "model-settings.json",
+    )
+
     @Provides
     @Singleton
     fun provideModelDownloads(
@@ -76,6 +89,7 @@ interface DataModelsComponent {
         aiModelDao: AiModelDao,
         downloadProgressObserver: DownloadProgressObserver,
         appDispatchers: AppDispatchers,
+        modelSettingsDataSource: ModelSettingsDataSource,
     ): ModelRepository =
-        DefaultModelRepository(aiModelDao, downloadProgressObserver, appDispatchers)
+        DefaultModelRepository(aiModelDao, downloadProgressObserver, appDispatchers, modelSettingsDataSource)
 }

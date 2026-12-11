@@ -17,7 +17,10 @@ import dev.nesyou.scopai.ui.chat.ChatState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -36,7 +39,7 @@ class ChatPresenterTest {
     @Test
     fun downloadActionsReachTheServiceAndFailuresRemainVisibleUntilDismissed() {
         val downloads = RecordingDownloads()
-        val repository = object : ModelRepository {
+        val repository = object : TestModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(ImmutableList()) }
         }
         val presenter = ChatPresenter(repository, downloads)
@@ -64,7 +67,7 @@ class ChatPresenterTest {
     fun repositoryUpdatesFollowTheScreenLifecycle() {
         val models = MutableStateFlow(ImmutableList(queuedModel()))
         val subscriptions = AtomicInteger()
-        val repository = object : ModelRepository {
+        val repository = object : TestModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> =
                 models.onStart { subscriptions.incrementAndGet() }
         }
@@ -103,7 +106,7 @@ class ChatPresenterTest {
             download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/active"),
         )
         val catalog = MutableStateFlow(ImmutableList(ready, queuedModel().copy(id = "pending")))
-        val repository = object : ModelRepository {
+        val repository = object : TestModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
         }
         val downloads = RecordingDownloads()
@@ -124,6 +127,57 @@ class ChatPresenterTest {
         compose.runOnIdle { latest!!.eventSink(ChatEvent.DeleteModel("active")) }
         compose.waitUntil(5_000) { downloads.actions.contains("delete:active") && latest?.selectedModel == null }
         downloads.pendingDelete!!.complete(Unit)
+    }
+
+    @Test
+    fun selectedModelUsesCurrentCatalogDataAndHidesUnavailableModels() {
+        val ready = queuedModel().copy(
+            download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/active"),
+        )
+        val catalog = MutableStateFlow(ImmutableList(ready))
+        val repository = object : TestModelRepository(initialSelectedModelId = "active") {
+            override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
+        }
+        val presenter = ChatPresenter(repository, RecordingDownloads())
+        var latest: ChatState? = null
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                val state = presenter.present()
+                SideEffect { latest = state }
+            }
+        }
+        compose.waitUntil(5_000) { latest?.selectedModel?.name == "Active model" }
+        catalog.value = ImmutableList(ready.copy(name = "Renamed"))
+        compose.waitUntil(5_000) { latest?.selectedModel?.name == "Renamed" }
+        catalog.value = ImmutableList(ready.copy(download = ModelDownload()))
+        compose.waitUntil(5_000) { latest?.selectedModel == null }
+        catalog.value = ImmutableList(ready.copy(download = ModelDownload(DownloadStatus.DOWNLOADED)))
+        compose.waitUntil(5_000) { latest?.models?.single()?.download?.status == DownloadStatus.DOWNLOADED }
+        compose.runOnIdle { assertNull(latest?.selectedModel) }
+    }
+
+    private open class TestModelRepository(initialSelectedModelId: String? = null) : ModelRepository {
+        private val selectedModelId = MutableStateFlow(initialSelectedModelId)
+
+        override fun getModels(): Flow<ImmutableList<AiModel>> = flowOf(ImmutableList())
+
+        override fun getSelectedModel(): Flow<AiModel?> = getModels().combine(selectedModelId) { models, id ->
+            models.firstOrNull {
+                it.id == id && it.download.status == DownloadStatus.DOWNLOADED &&
+                    !it.download.localPath.isNullOrBlank()
+            }
+        }
+
+        override suspend fun selectModel(modelId: String) {
+            getModels().first().firstOrNull {
+                it.id == modelId && it.download.status == DownloadStatus.DOWNLOADED &&
+                    !it.download.localPath.isNullOrBlank()
+            }?.let { selectedModelId.value = it.id }
+        }
+
+        override suspend fun clearSelectedModel(modelId: String) {
+            if (selectedModelId.value == modelId) selectedModelId.value = null
+        }
     }
 
     private fun queuedModel() = AiModel(
@@ -153,7 +207,7 @@ class ChatPresenterTest {
     @Test
     fun modelsAreNullUntilTheCatalogEmitsAnEmptyList() {
         val request = CompletableDeferred<ImmutableList<AiModel>>()
-        val repository = object : ModelRepository {
+        val repository = object : TestModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(request.await()) }
         }
         val presenter = ChatPresenter(repository, RecordingDownloads())

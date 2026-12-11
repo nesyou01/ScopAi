@@ -34,12 +34,10 @@ import dev.nesyou.scopai.ui.chat.ChatState
 import dev.nesyou.scopai.ui.chat.ChatUi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
-import kotlin.time.Duration.Companion.seconds
 
 class ModelDownloadsUiTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -119,7 +117,15 @@ class ModelDownloadsUiTest {
     @Test
     fun selectionSurvivesActivityRecreationAndDeletingTheModelClearsIt() = runBlocking {
         val context = compose.activity.applicationContext
-        val dao = AndroidApplicationComponent.from(context).aiModelDao
+        val component = AndroidApplicationComponent.from(context)
+        val dao = component.aiModelDao
+        // Remove fixtures left by an interrupted instrumentation run.
+        dao.getAll().first().filter { it.id.startsWith("selection-fixture-") }.forEach { fixture ->
+            component.modelRepository.clearSelectedModel(fixture.id)
+            component.modelDownloads.delete(fixture.id)
+            dao.delete(fixture.id)
+        }
+        val previousSelection = component.modelRepository.getSelectedModel().first()
         val modelId = "selection-fixture-" + UUID.randomUUID()
         val token = UUID.randomUUID().toString()
         val files = ModelDownloadFiles(context.getExternalFilesDir(null)?.resolve("models"))
@@ -135,7 +141,7 @@ class ModelDownloadsUiTest {
             downloadUrl = "https://example.com/$modelId.litertlm",
         ))
         try {
-            compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
+            compose.onNodeWithText(previousSelection?.name ?: "Choose AI model").performScrollTo().performClick()
             compose.waitUntil(5_000) {
                 compose.onAllNodesWithContentDescription("Use model Downloaded fixture").fetchSemanticsNodes().isNotEmpty()
             }
@@ -145,14 +151,15 @@ class ModelDownloadsUiTest {
                     compose.onAllNodesWithText("Choose your AI").fetchSemanticsNodes().isEmpty()
             }
             compose.activityRule.scenario.recreate()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Downloaded fixture").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithText("Downloaded fixture").assertIsDisplayed().performClick()
             compose.onNodeWithContentDescription("Selected Downloaded fixture").assertIsNotEnabled()
             compose.onNodeWithContentDescription("More options for Downloaded fixture").performClick()
             compose.onNodeWithText("Remove").performClick()
-            withTimeout(5.seconds) {
-                dao.getAll().first { models ->
-                    models.any { it.id == modelId && it.downloadState == DownloadState.NOT_DOWNLOADED }
-                }
+            compose.waitUntil(5_000) {
+                runBlocking { dao.get(modelId)?.downloadState == DownloadState.NOT_DOWNLOADED }
             }
             compose.onNode(hasScrollToNodeAction())
                 .performScrollToNode(hasContentDescription("Download Downloaded fixture"))
@@ -169,6 +176,8 @@ class ModelDownloadsUiTest {
             assertEquals(DownloadState.NOT_DOWNLOADED, dao.get(modelId)!!.downloadState)
             org.junit.Assert.assertFalse(completed.exists())
         } finally {
+            component.modelRepository.clearSelectedModel(modelId)
+            previousSelection?.let { component.modelRepository.selectModel(it.id) }
             dao.delete(modelId)
             files.delete(modelId, token)
         }

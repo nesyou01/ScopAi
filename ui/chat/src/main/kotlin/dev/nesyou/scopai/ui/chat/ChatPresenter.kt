@@ -5,14 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
-import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.ui.navigation.ChatScreen
@@ -31,11 +29,8 @@ class ChatPresenter(
             .collectAsStateWithLifecycle(initialValue = null)
         val scope = rememberCoroutineScope()
         var downloadActionFailed by remember { mutableStateOf(false) }
-        var selectedModelId by rememberSaveable { mutableStateOf<String?>(null) }
-        val selectedModel = models?.firstOrNull {
-            it.id == selectedModelId && it.download.status == DownloadStatus.DOWNLOADED &&
-                !it.download.localPath.isNullOrBlank()
-        }
+        val selectedModel by remember { modelRepository.getSelectedModel() }
+            .collectAsStateWithLifecycle(initialValue = null)
 
         return ChatState(
             models = models,
@@ -53,15 +48,11 @@ class ChatPresenter(
                                 is ChatEvent.CancelDownload -> modelDownloads.cancel(event.modelId)
                                 is ChatEvent.RetryDownload -> modelDownloads.retry(event.modelId)
                                 is ChatEvent.DeleteModel -> {
-                                    if (selectedModelId == event.modelId) selectedModelId = null
+                                    modelRepository.clearSelectedModel(event.modelId)
                                     modelDownloads.delete(event.modelId)
                                 }
-                                is ChatEvent.UseModel -> {
-                                    models?.firstOrNull {
-                                        it.id == event.modelId && it.download.status == DownloadStatus.DOWNLOADED &&
-                                            !it.download.localPath.isNullOrBlank()
-                                    }?.let { selectedModelId = it.id }
-                                }
+
+                                is ChatEvent.UseModel -> modelRepository.selectModel(event.modelId)
                                 ChatEvent.DismissDownloadError -> Unit
                             }
                         } catch (error: Exception) {

@@ -44,6 +44,7 @@ kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-
 paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
+datastoreOkio = { module = "androidx.datastore:datastore-core-okio", version.ref = "datastore" }
 kotlininject-runtime = { module = "me.tatarka.inject:kotlin-inject-runtime", version.ref = "kotlininject" }
 kotlininject-compiler = { module = "me.tatarka.inject:kotlin-inject-compiler-ksp", version.ref = "kotlininject" }
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
