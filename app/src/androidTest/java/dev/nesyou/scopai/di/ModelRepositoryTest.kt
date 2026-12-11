@@ -3,6 +3,7 @@ package dev.nesyou.scopai.di
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.nesyou.scopai.ScopAiApplication
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -18,7 +19,7 @@ class ModelRepositoryTest {
         val repository = application.component.modelRepository
 
         assertSame(repository, application.component.modelRepository)
-        val models = repository.getModels()
+        val models = repository.getModels().first()
         assertTrue(models.isNotEmpty())
         assertTrue(models.all { it.id.isNotBlank() && it.parameterCount > 0 })
     }

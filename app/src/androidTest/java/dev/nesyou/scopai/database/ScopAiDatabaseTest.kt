@@ -12,6 +12,10 @@ import dev.nesyou.scopai.data.models.local.entities.AiModelEntity
 import dev.nesyou.scopai.data.models.local.entities.DownloadState
 import dev.nesyou.scopai.di.AndroidApplicationComponent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -36,28 +40,81 @@ class ScopAiDatabaseTest {
             minLiteRtLmVersion = null,
             capabilities = emptyList(),
             downloadState = DownloadState.PAUSED,
-            downloadedBytes = 2_500_000_000L,
+            totalBytes = 2_500_000_000L,
             localPath = "/models/second.litertlm.part",
         )
         try {
             withDatabase(name) { database ->
                 val dao = database.aiModelDao()
                 assertNull(dao.get("missing"))
-                assertEquals(emptyList<AiModelEntity>(), dao.getAll())
+                assertEquals(emptyList<AiModelEntity>(), dao.getAll().first())
                 dao.upsert(first)
                 dao.upsert(second)
                 val updated = first.copy(name = "Updated", sizeBytes = 5_000_000_000L)
                 dao.upsert(updated)
                 assertEquals(updated, dao.get("first"))
-                assertEquals(setOf(updated, second), dao.getAll().toSet())
+                assertEquals(setOf(updated, second), dao.getAll().first().toSet())
                 dao.delete("first")
                 dao.delete("missing")
                 assertNull(dao.get("first"))
-                assertEquals(listOf(second), dao.getAll())
+                assertEquals(listOf(second), dao.getAll().first())
             }
             withDatabase(name) { database ->
                 assertEquals(second, database.aiModelDao().get("second"))
                 assertNull(database.aiModelDao().get("first"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun downloadUpdatesPreserveCatalogAndRejectAnObsoleteAttempt() = runTest {
+        val name = "download-" + UUID.randomUUID() + ".db"
+        try {
+            withDatabase(name) { database ->
+                val dao = database.aiModelDao()
+                dao.upsert(model("owned"))
+                assertEquals(1, dao.updateDownload("owned", null, DownloadState.NOT_DOWNLOADED,
+                    DownloadState.QUEUED, "first", 11L, null, null, null))
+                assertEquals(1, dao.updateDownload("owned", "first", DownloadState.QUEUED,
+                    DownloadState.DOWNLOADING, "second", 12L, 5_000_000_000L, null, null))
+                assertEquals(0, dao.updateDownload("owned", "first", DownloadState.QUEUED,
+                    DownloadState.DOWNLOADED, "first", 11L, 9, "/old", null))
+                assertEquals("Test model", dao.get("owned")!!.name)
+            }
+            withDatabase(name) { database ->
+                val row = database.aiModelDao().get("owned")!!
+                assertEquals(12L, row.downloadId)
+                assertEquals(5_000_000_000L, row.totalBytes)
+                assertNull(row.localPath)
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun catalogFlowEmitsWhenRowsAreInsertedAndDeleted() = runTest {
+        val name = "observe-${UUID.randomUUID()}.db"
+        try {
+            withDatabase(name) { database ->
+                val dao = database.aiModelDao()
+                val emissions = Channel<List<AiModelEntity>>(Channel.BUFFERED)
+                val collector = backgroundScope.launch {
+                    dao.getAll().collect { emissions.send(it) }
+                }
+                try {
+                    assertEquals(emptyList<AiModelEntity>(), emissions.receive())
+                    val added = model("live-model")
+                    dao.upsert(added)
+                    assertEquals(listOf(added), emissions.receive())
+                    dao.delete(added.id)
+                    assertEquals(emptyList<AiModelEntity>(), emissions.receive())
+                } finally {
+                    collector.cancelAndJoin()
+                    emissions.close()
+                }
             }
         } finally {
             context.deleteDatabase(name)
@@ -98,7 +155,6 @@ class ScopAiDatabaseTest {
                 assertEquals("Qwen 3 0.6B", qwen.name)
                 assertEquals(600_000_000L, qwen.parameterCount)
                 assertEquals(DownloadState.NOT_DOWNLOADED, qwen.downloadState)
-                assertEquals(0L, qwen.downloadedBytes)
                 assertNull(qwen.localPath)
                 val gemma = checkNotNull(dao.get("gemma-4-e4b-it"))
                 assertEquals(3_654_467_584L, gemma.sizeBytes)

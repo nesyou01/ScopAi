@@ -5,6 +5,7 @@ enum class DownloadState {
     QUEUED,
     DOWNLOADING,
     PAUSED,
+    CANCELING,
     DOWNLOADED,
     FAILED,
 }

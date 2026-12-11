@@ -1,5 +1,17 @@
 package dev.nesyou.scopai.ui.chat
 
+import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.nesyou.scopai.domain.aimodels.model.AiModel
+import dev.nesyou.scopai.domain.model.ImmutableList
 
-data object ChatState : CircuitUiState
+data class ChatState(
+    val models: ImmutableList<AiModel>?,
+    val eventSink: (ChatEvent) -> Unit = {},
+    val selectedModel: AiModel? = null,
+) : CircuitUiState
+
+
+sealed interface ChatEvent : CircuitUiEvent {
+    data object ShowModels : ChatEvent
+}

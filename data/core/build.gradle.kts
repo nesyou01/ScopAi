@@ -10,5 +10,7 @@ android {
 dependencies {
     api(libs.kotlininject.runtime)
     api(libs.coroutines.core)
+    api(libs.datastore)
+    api(libs.datastoreOkio)
     api(libs.androidx.core.ktx)
 }

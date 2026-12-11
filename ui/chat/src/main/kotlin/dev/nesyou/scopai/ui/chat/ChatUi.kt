@@ -9,10 +9,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,7 +18,6 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
-import dev.nesyou.scopai.ui.chat.components.AiModelsBottomSheet
 import dev.nesyou.scopai.ui.chat.components.MessageComposer
 import dev.nesyou.scopai.ui.chat.components.WelcomeContent
 import dev.nesyou.scopai.ui.core.components.LargeLayout
@@ -40,16 +35,11 @@ class ChatUiFactory : Ui.Factory {
 }
 
 @Composable
-private fun ChatUi(
+fun ChatUi(
     state: ChatState,
     modifier: Modifier = Modifier,
 ) {
     val draft = rememberTextFieldState()
-    var showModels by rememberSaveable { mutableStateOf(false) }
-
-    if (showModels) {
-        AiModelsBottomSheet(onDismissRequest = { showModels = false })
-    }
 
     LargeLayout(
         modifier = modifier
@@ -65,7 +55,8 @@ private fun ChatUi(
         ) {
             WelcomeContent(
                 onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
-                onChooseModel = { showModels = true },
+                onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
+                selectedModelName = state.selectedModel?.name,
             )
         }
 
@@ -83,7 +74,7 @@ private fun ChatUi(
 @Composable
 private fun ChatPreview() {
     GrainAITheme(darkTheme = false) {
-        ChatUi(state = ChatState)
+        ChatUi(state = ChatState(models = null))
     }
 }
 
@@ -91,6 +82,6 @@ private fun ChatPreview() {
 @Composable
 private fun ChatDarkPreview() {
     GrainAITheme(darkTheme = true) {
-        ChatUi(state = ChatState)
+        ChatUi(state = ChatState(models = null))
     }
 }

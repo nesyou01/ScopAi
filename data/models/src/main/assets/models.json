@@ -2,44 +2,6 @@
   "schemaVersion": 1,
   "models": [
     {
-      "id": "functiongemma-270m-mobile-actions",
-      "name": "FunctionGemma 270M",
-      "publisher": "Google",
-      "description": "Specialized model for function calling and mobile device actions.",
-      "parameterCount": 270000000,
-      "variant": "fine-tuned",
-      "quantization": "int8",
-      "sizeBytes": 288964608,
-      "contextLength": 1024,
-      "license": "gemma",
-      "capabilities": [
-        "function-calling"
-      ],
-      "supportedBackends": ["cpu"],
-      "minLiteRtLmVersion": null,
-      "requiresAuthentication": true,
-      "downloadUrl": "https://huggingface.co/litert-community/functiongemma-270m-ft-mobile-actions/resolve/38942192c9b723af836d489074823ff33d4a3e7a/mobile_actions_q8_ekv1024.litertlm"
-    },
-    {
-      "id": "gemma-3-270m-it",
-      "name": "Gemma 3 270M",
-      "publisher": "Google",
-      "description": "Ultra-lightweight model for simple text processing and instructions.",
-      "parameterCount": 270000000,
-      "variant": "instruct",
-      "quantization": "int8",
-      "sizeBytes": 304000000,
-      "contextLength": null,
-      "license": "gemma",
-      "capabilities": [
-        "text-generation"
-      ],
-      "supportedBackends": ["cpu"],
-      "minLiteRtLmVersion": null,
-      "requiresAuthentication": true,
-      "downloadUrl": "https://huggingface.co/litert-community/gemma-3-270m-it/resolve/main/gemma3-270m-it-q8.litertlm"
-    },
-    {
       "id": "qwen3-0.6b",
       "name": "Qwen 3 0.6B",
       "publisher": "Qwen",
@@ -82,27 +44,6 @@
       "minLiteRtLmVersion": "0.20.0",
       "requiresAuthentication": false,
       "downloadUrl": "https://huggingface.co/litert-community/Qwen3.5-0.8B/resolve/main/Qwen3.5-0.8B_mixed48_h1024.litertlm"
-    },
-    {
-      "id": "gemma-3-1b-it",
-      "name": "Gemma 3 1B",
-      "publisher": "Google",
-      "description": "Efficient instruction-tuned model for everyday offline conversations.",
-      "parameterCount": 1000000000,
-      "variant": "instruct",
-      "quantization": "int4",
-      "sizeBytes": 584417280,
-      "contextLength": 2048,
-      "license": "gemma",
-      "capabilities": [
-        "text-generation",
-        "multilingual",
-        "summarization"
-      ],
-      "supportedBackends": ["cpu", "gpu"],
-      "minLiteRtLmVersion": null,
-      "requiresAuthentication": false,
-      "downloadUrl": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/42d538a932e8d5b12e6b3b455f5572560bd60b2c/gemma3-1b-it-int4.litertlm"
     },
     {
       "id": "qwen3-1.7b",

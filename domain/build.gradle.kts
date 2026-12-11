@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "dev.nesyou.scopai.domain"
 }
+
+dependencies {
+    api(libs.coroutines.core)
+}
