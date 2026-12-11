@@ -1,24 +1,33 @@
 package dev.nesyou.scopai.ui.chat.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.ui.chat.ChatEvent
+import dev.nesyou.scopai.ui.chat.R
 import dev.nesyou.scopai.ui.core.formatting.rememberFormatShortFileSize
 import dev.nesyou.scopai.ui.resources.R as SharedR
 
@@ -27,6 +36,7 @@ internal fun ModelDownloadControls(
     model: AiModel,
     onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
 ) {
     val download = model.download
     val status = download.status
@@ -45,14 +55,34 @@ internal fun ModelDownloadControls(
         DownloadStatus.CANCELING -> stringResource(
             if (download.failure != null) SharedR.string.model_download_retry else SharedR.string.model_download_canceling,
         )
-        DownloadStatus.DOWNLOADED -> stringResource(SharedR.string.model_downloaded)
+        DownloadStatus.DOWNLOADED -> stringResource(
+            if (isSelected) SharedR.string.model_selected else SharedR.string.model_use,
+        )
         DownloadStatus.FAILED -> stringResource(SharedR.string.model_download_retry)
     }
     val buttonDescription = stringResource(SharedR.string.model_download_action_description, buttonText, model.name)
     val progressDescription = stringResource(SharedR.string.model_download_progress, model.name)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(statusText, style = MaterialTheme.typography.labelLarge,
-            color = if (status == DownloadStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+    val downloaded = status == DownloadStatus.DOWNLOADED
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (downloaded) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Text(
+                statusText,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (status == DownloadStatus.FAILED) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary,
+            )
+        }
         if (status == DownloadStatus.CANCELING && download.failure != null) {
             Text(failureText(download.failure), style = MaterialTheme.typography.bodySmall)
         }
@@ -70,22 +100,30 @@ internal fun ModelDownloadControls(
                 Text(rememberFormatShortFileSize(download.bytesDownloaded), style = MaterialTheme.typography.bodySmall)
             }
         }
-        OutlinedButton(
+        Button(
             onClick = {
                 val event = when (status) {
                     DownloadStatus.NOT_DOWNLOADED -> ChatEvent.DownloadModel(model.id)
                     DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING, DownloadStatus.PAUSED -> ChatEvent.CancelDownload(model.id)
                     DownloadStatus.FAILED -> ChatEvent.RetryDownload(model.id)
                     DownloadStatus.CANCELING -> if (download.failure != null) ChatEvent.CancelDownload(model.id) else null
-                    DownloadStatus.DOWNLOADED -> null
+                    DownloadStatus.DOWNLOADED -> ChatEvent.UseModel(model.id)
                 }
                 event?.let(onEvent)
             },
-            enabled = status != DownloadStatus.DOWNLOADED && (status != DownloadStatus.CANCELING || download.failure != null),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = buttonDescription },
+            enabled = !isSelected && (status != DownloadStatus.CANCELING || download.failure != null) &&
+                (status != DownloadStatus.DOWNLOADED || !download.localPath.isNullOrBlank()),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { contentDescription = buttonDescription },
             shape = RoundedCornerShape(12.dp),
+            border = if (downloaded) null else BorderStroke(
+                1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+            ),
+            colors = if (downloaded) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.primary,
+            ),
         ) {
-            Text(buttonText, style = MaterialTheme.typography.titleMedium)
+            Text(buttonText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
     }
 }

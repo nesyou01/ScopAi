@@ -2,6 +2,7 @@ package dev.nesyou.scopai
 
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,6 +16,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
+import dev.nesyou.scopai.domain.model.ImmutableList
+import dev.nesyou.scopai.ui.chat.ChatState
+import dev.nesyou.scopai.ui.chat.ChatUi
+import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -30,6 +36,13 @@ class ChatUiTest {
     fun modelSheetDisplaysTheLocalCatalogWithPublicDownloadActions() = runTest {
         val application = compose.activity.application as ScopAiApplication
         val first = application.component.modelRepository.getModels().first().first()
+            .copy(download = ModelDownload())
+        val models = mutableStateOf(ImmutableList(first))
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                GrainAITheme { ChatUi(ChatState(models = models.value)) }
+            }
+        }
 
         compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
         compose.waitUntil(5_000) {
@@ -45,17 +58,10 @@ class ChatUiTest {
         compose.onNodeWithText(first.license, substring = true).assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
 
-        val dao = application.component.aiModelDao
-        val original = checkNotNull(dao.get(first.id))
-        try {
-            dao.upsert(original.copy(name = "Updated while sheet is open"))
-            compose.waitUntil(5_000) {
-                compose.onAllNodesWithText("Updated while sheet is open").fetchSemanticsNodes().isNotEmpty()
-            }
-            compose.onNodeWithText("Updated while sheet is open").assertIsDisplayed()
-        } finally {
-            dao.upsert(original)
+        compose.runOnIdle {
+            models.value = ImmutableList(first.copy(name = "Updated while sheet is open"))
         }
+        compose.onNodeWithText("Updated while sheet is open").assertIsDisplayed()
     }
 
     @Test

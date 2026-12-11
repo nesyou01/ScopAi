@@ -55,7 +55,11 @@ fun ChatUi(
     if (showModels) {
         AiModelsBottomSheet(
             models = state.models,
-            onEvent = state.eventSink,
+            selectedModelId = state.selectedModel?.id,
+            onEvent = { event ->
+                state.eventSink(event)
+                if (event is ChatEvent.UseModel) showModels = false
+            },
             onDismissRequest = { showModels = false },
         )
     }
@@ -87,6 +91,7 @@ fun ChatUi(
             WelcomeContent(
                 onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
                 onChooseModel = { showModels = true },
+                selectedModelName = state.selectedModel?.name,
             )
         }
 

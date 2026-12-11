@@ -158,6 +158,12 @@ class ModelDownloadIntegrationTest {
             downloads.download(modelId)
             assertEquals(requestId, dao.get(modelId)!!.downloadId)
             response.get(5, TimeUnit.SECONDS)
+            downloads.delete(modelId)
+            assertEquals(DownloadState.NOT_DOWNLOADED, dao.get(modelId)!!.downloadState)
+            assertNull(dao.get(modelId)!!.localPath)
+            assertEquals(persisted.name, dao.get(modelId)!!.name)
+            assertTrue(withContext(Dispatchers.IO) { !File(persisted.localPath!!).exists() })
+            assertTrue(withContext(Dispatchers.IO) { adapter.query().none { it.id == requestId } })
         } finally {
             finishTransfer.countDown()
             progressCollection?.cancelAndJoin()

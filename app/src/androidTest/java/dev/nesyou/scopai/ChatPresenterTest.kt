@@ -97,6 +97,35 @@ class ChatPresenterTest {
         assertTrue(downloads.actions.isEmpty())
     }
 
+    @Test
+    fun onlyDownloadedModelsCanBeSelectedAndDeletingClearsTheSelection() {
+        val ready = queuedModel().copy(
+            download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/active"),
+        )
+        val catalog = MutableStateFlow(ImmutableList(ready, queuedModel().copy(id = "pending")))
+        val repository = object : ModelRepository {
+            override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
+        }
+        val downloads = RecordingDownloads()
+        val presenter = ChatPresenter(repository, downloads)
+        var latest: ChatState? = null
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                val state = presenter.present()
+                SideEffect { latest = state }
+            }
+        }
+        compose.waitUntil(5_000) { latest?.models?.size == 2 }
+        compose.runOnIdle { latest!!.eventSink(ChatEvent.UseModel("pending")) }
+        compose.runOnIdle { assertNull(latest!!.selectedModel) }
+        compose.runOnIdle { latest!!.eventSink(ChatEvent.UseModel("active")) }
+        compose.waitUntil(5_000) { latest?.selectedModel?.id == "active" }
+        downloads.pendingDelete = CompletableDeferred()
+        compose.runOnIdle { latest!!.eventSink(ChatEvent.DeleteModel("active")) }
+        compose.waitUntil(5_000) { downloads.actions.contains("delete:active") && latest?.selectedModel == null }
+        downloads.pendingDelete!!.complete(Unit)
+    }
+
     private fun queuedModel() = AiModel(
         id = "active", name = "Active model", publisher = "Test", description = "Test",
         parameterCount = 1, variant = "test", quantization = null, sizeBytes = 5_000_000_000,
@@ -108,12 +137,17 @@ class ChatPresenterTest {
 
     private class RecordingDownloads : ModelDownloads {
         val actions = mutableListOf<String>()
+        var pendingDelete: CompletableDeferred<Unit>? = null
         override suspend fun download(modelId: String) {
             actions += "download:$modelId"
             if (modelId == "fail") error("Service unavailable")
         }
         override suspend fun cancel(modelId: String) { actions += "cancel:$modelId" }
         override suspend fun retry(modelId: String) { actions += "retry:$modelId" }
+        override suspend fun delete(modelId: String) {
+            actions += "delete:$modelId"
+            pendingDelete?.await()
+        }
     }
 
     @Test

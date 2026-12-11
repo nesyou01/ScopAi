@@ -24,6 +24,7 @@ internal fun WelcomeContent(
     modifier: Modifier = Modifier,
     onChangeDraft: (String) -> Unit,
     onChooseModel: () -> Unit,
+    selectedModelName: String? = null,
 ) {
     val planPrompt = stringResource(SharedR.string.plan_prompt)
     val writingPrompt = stringResource(SharedR.string.writing_prompt)
@@ -39,6 +40,7 @@ internal fun WelcomeContent(
         ) {
             WelcmeChatModelActions(
                 onChooseModel = onChooseModel,
+                selectedModelName = selectedModelName,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 25.dp)

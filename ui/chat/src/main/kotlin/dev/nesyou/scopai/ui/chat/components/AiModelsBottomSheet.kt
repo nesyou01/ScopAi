@@ -14,6 +14,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -21,6 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
+import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
+import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.core.components.AppBottomSheet
@@ -34,12 +37,13 @@ internal fun AiModelsBottomSheet(
     onDismissRequest: () -> Unit,
     onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
+    selectedModelId: String? = null,
 ) {
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier
     ) {
-        AiModelsContent(models = models, onEvent = onEvent)
+        AiModelsContent(models = models, onEvent = onEvent, selectedModelId = selectedModelId)
     }
 }
 
@@ -48,7 +52,11 @@ internal fun AiModelsContent(
     models: ImmutableList<AiModel>?,
     modifier: Modifier = Modifier,
     onEvent: (ChatEvent) -> Unit = {},
+    selectedModelId: String? = null,
 ) {
+    val sortedModels = remember(models) {
+        models?.sortedByDescending { it.download.status == DownloadStatus.DOWNLOADED }
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(
@@ -99,19 +107,29 @@ internal fun AiModelsContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "catalog-header") {
-                    Text(
-                        text = pluralStringResource(
-                            SharedR.plurals.models_count,
-                            models.size,
-                            models.size,
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = pluralStringResource(SharedR.plurals.models_count, models.size, models.size),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Text(
+                            text = stringResource(
+                                SharedR.string.models_downloaded,
+                                models.count { it.download.status == DownloadStatus.DOWNLOADED },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                items(models, key = { it.id }) { model ->
+                items(sortedModels.orEmpty(), key = { it.id }) { model ->
                     ModelCard(
                         model = model,
+                        isSelected = model.id == selectedModelId,
                         onEvent = onEvent,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -149,6 +167,24 @@ private val previewCatalog = ImmutableList(
         sizeBytes = 586_000_000,
         contextLength = 4096,
         license = "Apache-2.0",
+        capabilities = ImmutableList("text"),
+        supportedBackends = ImmutableList("cpu", "gpu"),
+        minLiteRtLmVersion = null,
+        requiresAuthentication = false,
+        downloadUrl = "",
+        download = ModelDownload(status = DownloadStatus.DOWNLOADED, localPath = "/models/qwen"),
+    ),
+    AiModel(
+        id = "llama-3.2-1b",
+        name = "Llama 3.2",
+        publisher = "Meta",
+        description = "A lightweight instruction model.",
+        parameterCount = 1_000_000_000,
+        variant = "instruct",
+        quantization = "int4",
+        sizeBytes = 700_000_000,
+        contextLength = 4096,
+        license = "llama3.2",
         capabilities = ImmutableList("text"),
         supportedBackends = ImmutableList("cpu", "gpu"),
         minLiteRtLmVersion = null,

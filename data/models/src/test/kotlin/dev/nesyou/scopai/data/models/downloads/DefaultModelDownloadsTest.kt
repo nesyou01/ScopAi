@@ -141,6 +141,66 @@ class DefaultModelDownloadsTest {
         assertEquals(DownloadState.NOT_DOWNLOADED, dao.get("model")!!.downloadState)
     }
 
+    @Test
+    fun deletingADownloadedModelRemovesFilesAndResetsOnlyDownloadFields() = runTest {
+        val files = ModelDownloadFiles(temporary.root)
+        val readyFile = files.completedDestination("model", "ready")
+        readyFile.writeBytes(byteArrayOf(1, 2, 3))
+        files.claim("model", "ready")
+        val downloaded = model().copy(
+            downloadState = DownloadState.DOWNLOADED, downloadToken = "ready", downloadId = 7,
+            totalBytes = 3, localPath = readyFile.absolutePath,
+        )
+        val dao = MemoryDao(downloaded)
+        val client = FakeClient().apply {
+            rows += SystemDownload(7, downloaded.downloadUrl, files.destination("model", "ready").absolutePath, TransferStatus.SUCCESSFUL)
+        }
+        val manager = DefaultModelDownloads(dao, client, files, AppDispatchers(io = StandardTestDispatcher(testScheduler)))
+        manager.delete("model")
+        assertEquals(model(), dao.get("model"))
+        assertFalse(readyFile.exists())
+        assertFalse(files.hasClaim("model", "ready"))
+        assertTrue(client.rows.isEmpty())
+    }
+
+    @Test
+    fun failedDeletionKeepsARetryableCleanupStateAndTheFile() = runTest {
+        val files = ModelDownloadFiles(temporary.root)
+        val readyFile = files.completedDestination("model", "ready")
+        readyFile.writeBytes(byteArrayOf(1, 2, 3))
+        val downloaded = model().copy(
+            downloadState = DownloadState.DOWNLOADED, downloadToken = "ready", downloadId = 7,
+            localPath = readyFile.absolutePath,
+        )
+        val dao = MemoryDao(downloaded)
+        val client = FakeClient().apply {
+            rows += SystemDownload(7, downloaded.downloadUrl, files.destination("model", "ready").absolutePath, TransferStatus.SUCCESSFUL)
+            failRemoval = true
+        }
+        val manager = DefaultModelDownloads(dao, client, files, AppDispatchers(io = StandardTestDispatcher(testScheduler)))
+        manager.delete("model")
+        assertEquals(DownloadState.CANCELING, dao.get("model")!!.downloadState)
+        assertEquals(DownloadFailure.CLEANUP_FAILED, dao.get("model")!!.downloadFailure)
+        assertTrue(readyFile.exists())
+        client.failRemoval = false
+        manager.cancel("model")
+        assertEquals(model(), dao.get("model"))
+        assertFalse(readyFile.exists())
+    }
+
+    @Test
+    fun deleteDoesNotCancelAnActiveDownload() = runTest {
+        val dao = MemoryDao(model())
+        val client = FakeClient()
+        val manager = DefaultModelDownloads(dao, client, ModelDownloadFiles(temporary.root),
+            AppDispatchers(io = StandardTestDispatcher(testScheduler)))
+        manager.download("model")
+        val queued = dao.get("model")
+        manager.delete("model")
+        assertEquals(queued, dao.get("model"))
+        assertEquals(1, client.rows.size)
+    }
+
     private fun model() = AiModelEntity(
         id = "model", name = "Public model", publisher = "Test", description = "Test",
         parameterCount = 1, variant = "test", quantization = null, sizeBytes = 3_000_000_000,

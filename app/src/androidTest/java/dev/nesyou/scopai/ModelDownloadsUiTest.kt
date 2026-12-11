@@ -1,18 +1,29 @@
 package dev.nesyou.scopai
 
+import android.accessibilityservice.AccessibilityService
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.nesyou.scopai.data.models.downloads.ModelDownloadFiles
+import dev.nesyou.scopai.data.models.local.entities.DownloadState
+import dev.nesyou.scopai.di.AndroidApplicationComponent
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
@@ -21,9 +32,14 @@ import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.chat.ChatEvent
 import dev.nesyou.scopai.ui.chat.ChatState
 import dev.nesyou.scopai.ui.chat.ChatUi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
 
 class ModelDownloadsUiTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -55,8 +71,13 @@ class ModelDownloadsUiTest {
         compose.onNodeWithText("Retry").assertIsEnabled().performClick()
         assertEquals(ChatEvent.CancelDownload("test"), events.last())
         compose.runOnIdle { download.value = ModelDownload(status = DownloadStatus.DOWNLOADED, localPath = "/models/test") }
-        compose.onNodeWithContentDescription("Downloaded Test model").assertIsNotEnabled()
-        compose.onNodeWithText("Use model").assertDoesNotExist()
+        compose.onNodeWithText("Use model").assertIsEnabled()
+        compose.onNodeWithContentDescription("More options for Test model").performClick()
+        compose.onNodeWithText("Remove").performClick()
+        assertEquals(ChatEvent.DeleteModel("test"), events.last())
+        compose.onNodeWithText("Use model").performClick()
+        assertEquals(ChatEvent.UseModel("test"), events.last())
+        compose.onNodeWithText("Choose your AI").assertDoesNotExist()
     }
 
     @Test
@@ -76,6 +97,81 @@ class ModelDownloadsUiTest {
         compose.runOnIdle { download.value = download.value.copy(status = DownloadStatus.PAUSED) }
         compose.onNodeWithText("Waiting for a connection or an unmetered network.").assertExists()
         compose.onNodeWithText("Cancel").assertIsEnabled()
+    }
+
+    @Test
+    fun downloadedModelsAppearBeforeAvailableModels() {
+        val ready = model.copy(id = "ready", name = "Ready model",
+            download = ModelDownload(DownloadStatus.DOWNLOADED, localPath = "/models/ready"))
+        val available = model.copy(id = "available", name = "Available model")
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent { ChatUi(ChatState(ImmutableList(available, ready))) }
+        }
+        compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
+        compose.onNodeWithText("Ready model").assertIsDisplayed()
+        val readyTop = compose.onNodeWithText("Ready model").fetchSemanticsNode().boundsInRoot.top
+        val availableTop = compose.onNodeWithText("Available model").fetchSemanticsNode().boundsInRoot.top
+        org.junit.Assert.assertTrue("Downloaded model must be listed first", readyTop < availableTop)
+        compose.onNodeWithContentDescription("More options for Available model").performClick()
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+    }
+
+    @Test
+    fun selectionSurvivesActivityRecreationAndDeletingTheModelClearsIt() = runBlocking {
+        val context = compose.activity.applicationContext
+        val dao = AndroidApplicationComponent.from(context).aiModelDao
+        val modelId = "selection-fixture-" + UUID.randomUUID()
+        val token = UUID.randomUUID().toString()
+        val files = ModelDownloadFiles(context.getExternalFilesDir(null)?.resolve("models"))
+        files.prepare()
+        val completed = files.completedDestination(modelId, token)
+        completed.writeBytes(byteArrayOf(1, 2, 3, 4))
+        files.claim(modelId, token)
+        val catalogModel = dao.getAll().first().first()
+        dao.upsert(catalogModel.copy(
+            id = modelId, name = "Downloaded fixture", downloadState = DownloadState.DOWNLOADED,
+            downloadToken = token, downloadId = null, localPath = completed.absolutePath,
+            totalBytes = 4, downloadFailure = null,
+            downloadUrl = "https://example.com/$modelId.litertlm",
+        ))
+        try {
+            compose.onNodeWithText("Choose AI model").performScrollTo().performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription("Use model Downloaded fixture").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription("Use model Downloaded fixture").performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Downloaded fixture").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithText("Choose your AI").fetchSemanticsNodes().isEmpty()
+            }
+            compose.activityRule.scenario.recreate()
+            compose.onNodeWithText("Downloaded fixture").assertIsDisplayed().performClick()
+            compose.onNodeWithContentDescription("Selected Downloaded fixture").assertIsNotEnabled()
+            compose.onNodeWithContentDescription("More options for Downloaded fixture").performClick()
+            compose.onNodeWithText("Remove").performClick()
+            withTimeout(5.seconds) {
+                dao.getAll().first { models ->
+                    models.any { it.id == modelId && it.downloadState == DownloadState.NOT_DOWNLOADED }
+                }
+            }
+            compose.onNode(hasScrollToNodeAction())
+                .performScrollToNode(hasContentDescription("Download Downloaded fixture"))
+            compose.onNodeWithContentDescription("Download Downloaded fixture").assertIsEnabled()
+            org.junit.Assert.assertTrue(
+                InstrumentationRegistry.getInstrumentation().uiAutomation
+                    .performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK),
+            )
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Choose AI model")
+                    .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+            }
+            compose.onNodeWithText("Choose AI model").assertIsDisplayed()
+            assertEquals(DownloadState.NOT_DOWNLOADED, dao.get(modelId)!!.downloadState)
+            org.junit.Assert.assertFalse(completed.exists())
+        } finally {
+            dao.delete(modelId)
+            files.delete(modelId, token)
+        }
     }
 
     private val model = AiModel(

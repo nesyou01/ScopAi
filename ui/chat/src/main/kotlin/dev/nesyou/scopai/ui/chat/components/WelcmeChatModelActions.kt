@@ -26,6 +26,7 @@ import dev.nesyou.scopai.ui.resources.R as SharedR
 internal fun WelcmeChatModelActions(
     onChooseModel: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedModelName: String? = null,
 ) {
     Box(
         modifier = modifier,
@@ -51,7 +52,7 @@ internal fun WelcmeChatModelActions(
                         .background(MaterialTheme.colorScheme.primary, CircleShape),
                 )
                 Text(
-                    text = stringResource(SharedR.string.choose_model),
+                    text = selectedModelName ?: stringResource(SharedR.string.choose_model),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f, fill = false),
                 )

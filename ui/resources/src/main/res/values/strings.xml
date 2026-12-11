@@ -53,6 +53,7 @@
     <string name="llama_metadata">Meta · 1B · Instruct</string>
     <string name="models_section_title">MODELS</string>
     <string name="model_use">Use model</string>
+    <string name="model_selected">Selected</string>
     <string name="model_more_options">More options for %1$s</string>
     <string name="model_demo_unavailable">This is a demo model. Connect a model runtime to start a conversation.</string>
     <string name="model_view_details">View model details</string>
@@ -76,12 +77,12 @@
     <string name="model_download_progress">Download progress for %1$s</string>
     <string name="model_download_action_description">%1$s %2$s</string>
     <string name="model_download_bytes">%1$s / %2$s</string>
-    <string name="model_download_action_failed">Couldn’t update the download. Please try again.</string>
+    <string name="model_download_action_failed">Couldn’t update the model. Please try again.</string>
     <string name="model_download_error_network">Download interrupted. Check your connection and try again.</string>
     <string name="model_download_error_http">The server couldn’t provide this model. Try again later.</string>
     <string name="model_download_error_space">Not enough storage. Free some space and try again.</string>
     <string name="model_download_error_storage">Model storage is unavailable. Check your storage and try again.</string>
     <string name="model_download_error_file">The downloaded file is incomplete or invalid. Try again.</string>
     <string name="model_download_error_start">Couldn’t start the download. Check your connection and storage.</string>
-    <string name="model_download_error_cleanup">Couldn’t finish canceling. Try again.</string>
+    <string name="model_download_error_cleanup">Couldn’t remove the model files. Try again.</string>
 </resources>

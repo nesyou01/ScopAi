@@ -47,6 +47,15 @@ class DefaultModelDownloads(
         Unit
     }
 
+    override suspend fun delete(modelId: String) = locked {
+        val model = aiModelDao.get(modelId) ?: return@locked
+        if (model.downloadState != DownloadState.DOWNLOADED) return@locked
+        withContext(NonCancellable) {
+            cleanup(model, downloadManagerClient.query())
+        }
+        Unit
+    }
+
     private suspend fun start(model: AiModelEntity) =
         withContext(NonCancellable) {
             val queued = model.copy(
