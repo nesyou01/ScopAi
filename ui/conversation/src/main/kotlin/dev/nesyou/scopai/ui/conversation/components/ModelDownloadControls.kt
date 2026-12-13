@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -113,7 +112,7 @@ internal fun ModelDownloadControls(
             enabled = !isSelected && (status != DownloadStatus.CANCELING || download.failure != null) &&
                 (status != DownloadStatus.DOWNLOADED || !download.localPath.isNullOrBlank()),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { contentDescription = buttonDescription },
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.small,
             border = if (downloaded) null else BorderStroke(
                 1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
             ),

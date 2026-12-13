@@ -2,7 +2,8 @@ package dev.nesyou.scopai.ui.core.components
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +36,11 @@ fun AppBottomSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = ENABLED_VALUES,
     )
-    val sheetShape = remember(sheetState) { BottomSheetShape(sheetState) }
+    val baseShape = MaterialTheme.shapes.large.copy(
+        bottomStart = CornerSize(0.dp),
+        bottomEnd = CornerSize(0.dp),
+    )
+    val sheetShape = remember(sheetState, baseShape) { BottomSheetShape(sheetState, baseShape) }
 
     CompositionLocalProvider(
         LocalIndication provides ripple(
@@ -65,19 +70,23 @@ fun AppBottomSheet(
 private val ENABLED_VALUES = setOf(SheetValue.Hidden, SheetValue.Expanded)
 
 @OptIn(ExperimentalMaterial3Api::class)
-private class BottomSheetShape(private val sheetState: SheetState) : Shape {
+private class BottomSheetShape(
+    private val sheetState: SheetState,
+    private val baseShape: CornerBasedShape,
+) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
-        val maxRadius = with(density) { 24.dp.toPx() }
-        val radius = if (sheetState.hasExpandedState) {
-            sheetState.requireOffset().coerceIn(0f, maxRadius)
+        val offset = if (sheetState.hasExpandedState) {
+            sheetState.requireOffset().coerceAtLeast(0f)
         } else {
-            maxRadius
+            Float.POSITIVE_INFINITY
         }
-        return RoundedCornerShape(topStart = radius, topEnd = radius)
-            .createOutline(size, layoutDirection, density)
+        return baseShape.copy(
+            topStart = CornerSize(baseShape.topStart.toPx(size, density).coerceAtMost(offset)),
+            topEnd = CornerSize(baseShape.topEnd.toPx(size, density).coerceAtMost(offset)),
+        ).createOutline(size, layoutDirection, density)
     }
 }

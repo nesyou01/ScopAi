@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -81,7 +80,7 @@ internal fun ModelCard(
 
     Surface(
         modifier = modifier.semantics { selected = isSelected },
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = if (downloaded) {
             MaterialTheme.colorScheme.primary.copy(alpha = 0.04f)
                 .compositeOver(MaterialTheme.colorScheme.surface)
@@ -106,7 +105,7 @@ internal fun ModelCard(
             ) {
                 Surface(
                     modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -148,7 +147,7 @@ internal fun ModelCard(
 
             AnimatedVisibility(visible = optionsExpanded) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.padding(top = 16.dp)
@@ -212,7 +211,7 @@ private fun ModelOption(
     TextButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 14.dp),
         colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
     ) {

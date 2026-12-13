@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -58,13 +57,13 @@ internal fun HistoryConversationRow(
             .background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                 else Color.Transparent,
-                RoundedCornerShape(14.dp),
+                MaterialTheme.shapes.small,
             )
             .then(
                 if (selected) Modifier.border(
                     1.dp,
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    RoundedCornerShape(14.dp),
+                    MaterialTheme.shapes.small,
                 ) else Modifier
             )
             .padding(start = 16.dp, top = 16.dp, bottom = 16.dp),
@@ -86,7 +85,7 @@ internal fun HistoryConversationRow(
                                 .align(Alignment.TopEnd)
                                 .requiredSize(43.dp)
                                 .semantics { stateDescription = actionsState },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = MaterialTheme.shapes.small,
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = if (expanded) {
                                     MaterialTheme.colorScheme.surfaceContainerLow
@@ -161,7 +160,7 @@ private fun HistoryActionButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = if (destructive) MaterialTheme.colorScheme.error

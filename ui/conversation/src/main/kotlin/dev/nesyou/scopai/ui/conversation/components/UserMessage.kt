@@ -1,7 +1,6 @@
 package dev.nesyou.scopai.ui.conversation.components
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,11 +16,8 @@ internal fun UserMessage(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(
-            topStart = 20.dp,
-            topEnd = 20.dp,
-            bottomStart = 20.dp,
-            bottomEnd = 4.dp,
+        shape = MaterialTheme.shapes.medium.copy(
+            bottomEnd = MaterialTheme.shapes.extraSmall.bottomEnd,
         ),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,

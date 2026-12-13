@@ -3,7 +3,6 @@ package dev.nesyou.scopai.ui.main.main
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -12,8 +11,8 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -69,7 +68,7 @@ fun MainUi(
         modifier = modifier.testTag("main-screen"),
         drawerContent = {
             ModalDrawerSheet(
-                drawerShape = RoundedCornerShape(0.dp),
+                drawerShape = RectangleShape,
                 drawerContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
             ) {
                 MainSidebar(
