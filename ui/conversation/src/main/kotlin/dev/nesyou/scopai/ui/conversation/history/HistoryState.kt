@@ -1,7 +1,6 @@
 package dev.nesyou.scopai.ui.conversation.history
 
-import com.slack.circuit.runtime.CircuitUiEvent
-import com.slack.circuit.runtime.CircuitUiState
+import com.slack.circuit.subcircuit.SubCircuitUiState
 import dev.nesyou.scopai.domain.model.ImmutableList
 
 data class HistoryState(
@@ -12,7 +11,7 @@ data class HistoryState(
     val renamingId: String? = null,
     val renameDraft: String = "",
     val eventSink: (HistoryEvent) -> Unit = {},
-) : CircuitUiState
+) : SubCircuitUiState
 
 data class HistoryConversation(
     val id: String,
@@ -22,7 +21,7 @@ data class HistoryConversation(
     val isPinned: Boolean = false,
 )
 
-sealed interface HistoryEvent : CircuitUiEvent {
+sealed interface HistoryEvent {
     data class ChangeQuery(val query: String) : HistoryEvent
     data class ToggleActions(val id: String) : HistoryEvent
     data class TogglePin(val id: String) : HistoryEvent

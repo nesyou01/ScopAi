@@ -21,4 +21,5 @@ dependencies {
     api(libs.androidx.compose.ui.graphics)
     api(libs.circuit.foundation)
     api(libs.circuit.overlay)
+    api(libs.circuitx.subcircuit)
 }

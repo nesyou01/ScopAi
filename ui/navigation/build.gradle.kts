@@ -9,5 +9,6 @@ android {
 
 dependencies {
     api(libs.circuit.runtime)
+    api(libs.circuitx.subcircuit)
     api(libs.kotlinx.serialization)
 }

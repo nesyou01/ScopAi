@@ -5,18 +5,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.slack.circuit.runtime.CircuitContext
-import com.slack.circuit.runtime.Navigator
-import com.slack.circuit.runtime.presenter.Presenter
-import com.slack.circuit.runtime.screen.Screen
+import com.slack.circuit.subcircuit.SubPresenter
+import com.slack.circuit.subcircuit.SubPresenterFactory
+import com.slack.circuit.subcircuit.SubScreen
 import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class HistoryPresenter : Presenter<HistoryState> {
+class HistoryPresenter : SubPresenter<Nothing, HistoryState> {
     @Composable
-    override fun present(): HistoryState {
+    override fun present(outerEventSink: (Nothing) -> Unit): HistoryState {
         var query by rememberSaveable { mutableStateOf("") }
         var deletedIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
         var pinnedIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
@@ -90,12 +89,8 @@ class HistoryPresenter : Presenter<HistoryState> {
 @Inject
 class HistoryPresenterFactory(
     private val presenter: () -> HistoryPresenter,
-) : Presenter.Factory {
-    override fun create(
-        screen: Screen,
-        navigator: Navigator,
-        context: CircuitContext,
-    ): Presenter<*>? = when (screen) {
+) : SubPresenterFactory {
+    override fun create(screen: SubScreen<*>): SubPresenter<*, *>? = when (screen) {
         HistoryScreen -> presenter()
         else -> null
     }

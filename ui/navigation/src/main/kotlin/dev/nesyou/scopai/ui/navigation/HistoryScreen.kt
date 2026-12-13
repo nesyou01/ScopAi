@@ -1,6 +1,5 @@
 package dev.nesyou.scopai.ui.navigation
 
-import kotlinx.serialization.Serializable
+import com.slack.circuit.subcircuit.SubScreen
 
-@Serializable
-data object HistoryScreen : AppScreen
+data object HistoryScreen : SubScreen<Nothing>

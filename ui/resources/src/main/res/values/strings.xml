@@ -3,6 +3,12 @@
     <string name="app_name">ScopAi</string>
 
     <string name="new_chat">New chat</string>
+    <string name="new_conversation">New conversation</string>
+    <string name="brand_subtitle">A space to think</string>
+    <string name="open_sidebar">Open sidebar</string>
+    <string name="close_sidebar">Close sidebar</string>
+    <string name="ai_models">AI models</string>
+    <string name="history_recent">RECENT</string>
     <string name="chat">Chat</string>
     <string name="history">History</string>
     <string name="settings">Settings</string>
@@ -86,7 +92,7 @@
     <string name="model_download_error_start">Couldn’t start the download. Check your connection and storage.</string>
     <string name="model_download_error_cleanup">Couldn’t remove the model files. Try again.</string>
     <string name="history_search_label">Search your conversations</string>
-    <string name="history_search_placeholder">Search titles or messages</string>
+    <string name="history_search_placeholder">Search conversations</string>
     <string name="history_conversations">Conversations</string>
     <string name="history_saved_count">%1$d saved</string>
     <string name="history_more_options">More options for %1$s</string>

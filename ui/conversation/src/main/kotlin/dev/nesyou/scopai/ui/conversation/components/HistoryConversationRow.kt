@@ -3,22 +3,21 @@ package dev.nesyou.scopai.ui.conversation.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,7 +33,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.nesyou.scopai.ui.conversation.history.HistoryConversation
 import dev.nesyou.scopai.ui.resources.R
 
@@ -47,6 +45,7 @@ internal fun HistoryConversationRow(
     onRename: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
     val actionsState = stringResource(
         if (expanded) R.string.history_actions_expanded
@@ -55,26 +54,22 @@ internal fun HistoryConversationRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 22.dp),
+            .padding(bottom = 8.dp)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                else Color.Transparent,
+                RoundedCornerShape(14.dp),
+            )
+            .then(
+                if (selected) Modifier.border(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    RoundedCornerShape(14.dp),
+                ) else Modifier
+            )
+            .padding(start = 16.dp, top = 16.dp, bottom = 16.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerLow,
-                        RoundedCornerShape(11.dp),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_chat),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -85,14 +80,14 @@ internal fun HistoryConversationRow(
                         modifier = Modifier.padding(end = 48.dp),
                     )
                     Box(modifier = Modifier.matchParentSize()) {
-                        IconButton(
+                        FilledIconButton(
                             onClick = onMoreClick,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .requiredSize(46.dp)
+                                .requiredSize(43.dp)
                                 .semantics { stateDescription = actionsState },
                             shape = RoundedCornerShape(14.dp),
-                            colors = IconButtonDefaults.iconButtonColors(
+                            colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = if (expanded) {
                                     MaterialTheme.colorScheme.surfaceContainerLow
                                 } else {
@@ -121,16 +116,6 @@ internal fun HistoryConversationRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-                Text(
-                    text = if (conversation.isPinned) {
-                        stringResource(R.string.history_pinned_metadata, conversation.metadata)
-                    } else {
-                        conversation.metadata
-                    },
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 10.dp),
                 )
             }

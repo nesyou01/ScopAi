@@ -6,6 +6,9 @@ import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.CircuitSaveable
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.serialization.SerializableCircuitSaver
+import com.slack.circuit.subcircuit.SubCircuit
+import com.slack.circuit.subcircuit.SubPresenterFactory
+import com.slack.circuit.subcircuit.SubUiFactory
 import dev.nesyou.scopai.data.core.scopes.ActivityScope
 import dev.nesyou.scopai.ui.conversation.di.UiConversationComponent
 import dev.nesyou.scopai.ui.main.AppContent
@@ -50,6 +53,16 @@ interface UiMainComponent : UiConversationComponent {
                 }
             )
         )
+        .build()
+
+    @Provides
+    @ActivityScope
+    fun provideSubCircuit(
+        uiFactories: Set<SubUiFactory>,
+        presenterFactories: Set<SubPresenterFactory>,
+    ): SubCircuit = SubCircuit.builder()
+        .addUiFactories(uiFactories)
+        .addPresenterFactories(presenterFactories)
         .build()
 
     @Provides

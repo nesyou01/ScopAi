@@ -2,6 +2,8 @@ package dev.nesyou.scopai.ui.conversation.di
 
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.ui.Ui
+import com.slack.circuit.subcircuit.SubPresenterFactory
+import com.slack.circuit.subcircuit.SubUiFactory
 import dev.nesyou.scopai.data.core.scopes.ActivityScope
 import dev.nesyou.scopai.ui.conversation.ChatPresenterFactory
 import dev.nesyou.scopai.ui.conversation.ChatUiFactory
@@ -24,10 +26,10 @@ interface UiConversationComponent {
     @Provides
     @IntoSet
     @ActivityScope
-    fun provideHistoryPresenterFactory(factory: HistoryPresenterFactory): Presenter.Factory = factory
+    fun provideHistoryPresenterFactory(factory: HistoryPresenterFactory): SubPresenterFactory = factory
 
     @Provides
     @IntoSet
     @ActivityScope
-    fun provideHistoryUiFactory(factory: HistoryUiFactory): Ui.Factory = factory
+    fun provideHistoryUiFactory(factory: HistoryUiFactory): SubUiFactory = factory
 }
