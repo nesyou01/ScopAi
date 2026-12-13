@@ -39,12 +39,11 @@ inline fun MediumLayout(
 @Composable
 inline fun LargeLayout(
     modifier: Modifier = Modifier,
-    contentAlignment: Alignment = Alignment.Center,
+    contentAlignment: Alignment = Alignment.TopCenter,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit
 ) {
-
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = contentAlignment

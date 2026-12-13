@@ -45,7 +45,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
-    androidTestImplementation(projects.ui.chat)
+    androidTestImplementation(projects.ui.conversation)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(platform(libs.androidx.compose.bom))

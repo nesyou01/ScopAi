@@ -7,7 +7,7 @@ import com.slack.circuit.runtime.screen.CircuitSaveable
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.serialization.SerializableCircuitSaver
 import dev.nesyou.scopai.data.core.scopes.ActivityScope
-import dev.nesyou.scopai.ui.chat.di.UiChatComponent
+import dev.nesyou.scopai.ui.conversation.di.UiConversationComponent
 import dev.nesyou.scopai.ui.main.AppContent
 import dev.nesyou.scopai.ui.main.Content
 import dev.nesyou.scopai.ui.main.main.MainPresenterFactory
@@ -19,7 +19,7 @@ import kotlinx.serialization.modules.polymorphic
 import me.tatarka.inject.annotations.IntoSet
 import me.tatarka.inject.annotations.Provides
 
-interface UiMainComponent : UiChatComponent {
+interface UiMainComponent : UiConversationComponent {
     @Provides
     @IntoSet
     @ActivityScope

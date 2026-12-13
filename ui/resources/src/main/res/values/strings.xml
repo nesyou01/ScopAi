@@ -85,4 +85,24 @@
     <string name="model_download_error_file">The downloaded file is incomplete or invalid. Try again.</string>
     <string name="model_download_error_start">Couldn’t start the download. Check your connection and storage.</string>
     <string name="model_download_error_cleanup">Couldn’t remove the model files. Try again.</string>
+    <string name="history_search_label">Search your conversations</string>
+    <string name="history_search_placeholder">Search titles or messages</string>
+    <string name="history_conversations">Conversations</string>
+    <string name="history_saved_count">%1$d saved</string>
+    <string name="history_more_options">More options for %1$s</string>
+    <string name="history_delete">Delete conversation</string>
+    <string name="history_delete_action">Delete</string>
+    <string name="history_pin">Pin</string>
+    <string name="history_unpin">Unpin</string>
+    <string name="history_pinned_metadata">Pinned · %1$s</string>
+    <string name="history_rename">Rename</string>
+    <string name="history_rename_title">Rename conversation</string>
+    <string name="history_conversation_title">Title</string>
+    <string name="history_save">Save</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_actions_expanded">Actions expanded</string>
+    <string name="history_actions_collapsed">Actions collapsed</string>
+    <string name="history_empty">No saved conversations yet.</string>
+    <string name="history_no_results">No conversations found.</string>
+    <string name="copy_response">Copy response</string>
 </resources>

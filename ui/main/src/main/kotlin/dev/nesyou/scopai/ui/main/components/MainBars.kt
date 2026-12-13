@@ -24,12 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.runtime.screen.Screen
 import dev.nesyou.scopai.ui.core.components.AppLogo
-import dev.nesyou.scopai.ui.main.R
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
 import dev.nesyou.scopai.ui.navigation.SettingsScreen
+import dev.nesyou.scopai.ui.resources.R
 import kotlinx.collections.immutable.persistentListOf
-import dev.nesyou.scopai.ui.resources.R as SharedR
 
 @Composable
 internal fun MainTopBar(onNewChat: () -> Unit, modifier: Modifier = Modifier) {
@@ -50,7 +49,7 @@ internal fun MainTopBar(onNewChat: () -> Unit, modifier: Modifier = Modifier) {
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(SharedR.string.new_chat),
+                        contentDescription = stringResource(R.string.new_chat),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -115,16 +114,16 @@ private val mainBottomBarItems = persistentListOf(
     MainBottomBarItem(
         screen = ChatScreen,
         icon = R.drawable.ic_chat,
-        label = SharedR.string.chat,
+        label = R.string.chat,
     ),
     MainBottomBarItem(
         screen = HistoryScreen,
         icon = R.drawable.ic_history,
-        label = SharedR.string.history,
+        label = R.string.history,
     ),
     MainBottomBarItem(
         screen = SettingsScreen,
         icon = R.drawable.ic_settings,
-        label = SharedR.string.settings,
+        label = R.string.settings,
     ),
 )

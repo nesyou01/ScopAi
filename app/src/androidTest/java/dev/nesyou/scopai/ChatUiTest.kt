@@ -102,7 +102,7 @@ class ChatUiTest {
                         androidx.compose.ui.Modifier.height(180.dp),
                     ) {
                         ContentWithOverlays {
-                            dev.nesyou.scopai.ui.chat.ChatUi(dev.nesyou.scopai.ui.chat.ChatState(models = null))
+                            dev.nesyou.scopai.ui.conversation.ChatUi(dev.nesyou.scopai.ui.conversation.ChatState(models = null))
                         }
                     }
                 }

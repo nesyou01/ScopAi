@@ -6,9 +6,9 @@ import androidx.compose.runtime.remember
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.chat.ChatPresenter
-import dev.nesyou.scopai.ui.chat.ChatUi
-import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
+import dev.nesyou.scopai.ui.conversation.ChatPresenter
+import dev.nesyou.scopai.ui.conversation.ChatUi
+import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable

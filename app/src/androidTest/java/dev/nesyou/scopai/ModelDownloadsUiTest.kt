@@ -30,7 +30,7 @@ import dev.nesyou.scopai.domain.aimodels.model.DownloadFailure
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.chat.overlays.AiModelsEvent
+import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
