@@ -1,5 +1,6 @@
 package dev.nesyou.scopai.data.chat.local.daos
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -7,14 +8,47 @@ import androidx.room.Transaction
 import dev.nesyou.scopai.data.chat.dto.PendingReplyDto
 import dev.nesyou.scopai.data.chat.local.entities.ConversationEntity
 import dev.nesyou.scopai.data.chat.local.entities.MessageEntity
+import dev.nesyou.scopai.domain.chat.model.Conversation
+import dev.nesyou.scopai.domain.chat.model.Message
 import dev.nesyou.scopai.domain.chat.model.MessageRole
 import dev.nesyou.scopai.domain.chat.model.MessageStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class ChatDao {
+    @Query(
+        """
+        SELECT id, title, created_at AS createdAt, updated_at AS updatedAt
+        FROM conversations
+        WHERE instr(lower(title), lower(:query)) > 0
+            OR EXISTS (
+                SELECT 1 FROM messages
+                WHERE conversation_id = conversations.id
+                    AND instr(lower(content), lower(:query)) > 0
+            )
+        ORDER BY id IN (:pinnedIds) DESC, updated_at DESC, id ASC
+        """
+    )
+    abstract fun conversationsPagingSource(
+        query: String = "",
+        pinnedIds: List<String> = emptyList(),
+    ): PagingSource<Int, Conversation>
+
+    @Query("UPDATE conversations SET title = :title WHERE id = :conversationId")
+    abstract suspend fun renameConversation(conversationId: String, title: String)
+
     @Query("SELECT * FROM conversations ORDER BY updated_at DESC, id ASC")
     abstract fun observeConversations(): Flow<List<ConversationEntity>>
+
+    @Query(
+        """
+        SELECT id, conversation_id AS conversationId, position, role, content, status,
+            created_at AS createdAt
+        FROM messages WHERE conversation_id = :conversationId
+        ORDER BY position DESC
+        """
+    )
+    abstract fun messagesPagingSource(conversationId: String): PagingSource<Int, Message>
 
     @Query("SELECT * FROM messages WHERE conversation_id = :conversationId ORDER BY position ASC")
     abstract fun observeMessages(conversationId: String): Flow<List<MessageEntity>>

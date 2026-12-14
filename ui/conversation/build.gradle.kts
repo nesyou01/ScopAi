@@ -11,5 +11,7 @@ dependencies {
     implementation(projects.ui.core)
     implementation(projects.ui.navigation)
     implementation(projects.data.core)
+    implementation(projects.data.chat)
+    implementation(libs.paging.compose)
     implementation(projects.domain)
 }

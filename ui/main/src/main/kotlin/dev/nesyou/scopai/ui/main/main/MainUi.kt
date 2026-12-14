@@ -23,6 +23,7 @@ import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import dev.nesyou.scopai.ui.main.components.MainSidebar
 import dev.nesyou.scopai.ui.main.components.MainTopBar
 import dev.nesyou.scopai.ui.navigation.ChatScreen
+import dev.nesyou.scopai.ui.navigation.HistoryNavigationEvent
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
 import dev.nesyou.scopai.ui.navigation.SettingsScreen
 import kotlinx.coroutines.launch
@@ -74,7 +75,19 @@ fun MainUi(
                 ) {
                     SubCircuitContent(
                         screen = HistoryScreen,
-                        outerEventSink = {},
+                        outerEventSink = { event ->
+                            when (event) {
+                                is HistoryNavigationEvent.OpenConversation -> {
+                                    val screen = navigator.peek()
+                                    if (screen is ChatScreen && screen.conversationId != null)
+                                        navigator.pop()
+
+                                    navigator.goTo(ChatScreen(event.id))
+
+                                    closeSidebar()
+                                }
+                            }
+                        },
                     )
                 }
             }

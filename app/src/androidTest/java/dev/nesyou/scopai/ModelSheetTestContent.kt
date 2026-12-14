@@ -1,14 +1,21 @@
 package dev.nesyou.scopai
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.room.Room
+import dev.nesyou.scopai.data.chat.paging.MessagesPager
+import dev.nesyou.scopai.database.ScopAiDatabase
+import dev.nesyou.scopai.database.createScopAiDatabase
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.conversation.ChatUi
 import dev.nesyou.scopai.ui.conversation.chat.ChatPresenter
+import dev.nesyou.scopai.ui.conversation.chat.ChatUi
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
@@ -31,6 +38,16 @@ internal fun ModelSheetTestContent(
             override suspend fun delete(modelId: String) { events?.add(AiModelsEvent.Remove(modelId)) }
         }
     }
-    val presenter = remember(repository, downloads) { ChatPresenter(repository, downloads) }
+    val context = LocalContext.current
+    val database = remember(context) {
+        createScopAiDatabase(
+            Room.inMemoryDatabaseBuilder(context, ScopAiDatabase::class.java),
+            Dispatchers.IO,
+        )
+    }
+    DisposableEffect(database) { onDispose { database.close() } }
+    val presenter = remember(repository, downloads, database) {
+        ChatPresenter(repository, downloads, MessagesPager(database.chatDao()), null)
+    }
     ChatUi(presenter.present())
 }

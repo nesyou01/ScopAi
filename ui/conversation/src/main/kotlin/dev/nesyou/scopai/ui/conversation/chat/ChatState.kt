@@ -1,15 +1,19 @@
 package dev.nesyou.scopai.ui.conversation.chat
 
+import androidx.paging.PagingData
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
+import dev.nesyou.scopai.domain.chat.model.Message
 import dev.nesyou.scopai.domain.model.ImmutableList
+import kotlinx.coroutines.flow.Flow
 
 data class ChatState(
     val models: ImmutableList<AiModel>?,
     val eventSink: (ChatEvent) -> Unit = {},
     val selectedModel: AiModel? = null,
+    val messages: Flow<PagingData<Message>>? = null,
 ) : CircuitUiState {
     val downloadedCount: Int
         get() = models?.count { it.download.status == DownloadStatus.DOWNLOADED } ?: 0

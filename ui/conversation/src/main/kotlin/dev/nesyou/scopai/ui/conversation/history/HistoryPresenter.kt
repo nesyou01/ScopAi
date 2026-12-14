@@ -3,38 +3,52 @@ package dev.nesyou.scopai.ui.conversation.history
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.paging.cachedIn
 import com.slack.circuit.subcircuit.SubPresenter
 import com.slack.circuit.subcircuit.SubPresenterFactory
 import com.slack.circuit.subcircuit.SubScreen
-import dev.nesyou.scopai.domain.model.ImmutableList
+import dev.nesyou.scopai.data.chat.paging.ConversationsPager
+import dev.nesyou.scopai.domain.chat.repository.ChatRepository
+import dev.nesyou.scopai.ui.navigation.HistoryNavigationEvent
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class HistoryPresenter : SubPresenter<Nothing, HistoryState> {
+class HistoryPresenter(
+    private val conversationsPager: ConversationsPager,
+    private val chatRepository: ChatRepository,
+) : SubPresenter<HistoryNavigationEvent, HistoryState> {
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Composable
-    override fun present(outerEventSink: (Nothing) -> Unit): HistoryState {
+    override fun present(outerEventSink: (HistoryNavigationEvent) -> Unit): HistoryState {
         var query by rememberSaveable { mutableStateOf("") }
-        var deletedIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
         var pinnedIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
-        var titles by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
         var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
         var renamingId by rememberSaveable { mutableStateOf<String?>(null) }
         var renameDraft by rememberSaveable { mutableStateOf("") }
-        val conversations = sampleHistoryConversations()
-            .filterNot { it.id in deletedIds }
-            .map {
-                it.copy(
-                    title = titles[it.id] ?: it.title,
-                    isPinned = it.id in pinnedIds,
-                )
-            }
-            .sortedByDescending { it.isPinned }
+        var actionFailed by remember { mutableStateOf(false) }
+        var savingRename by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        val conversations = remember {
+            snapshotFlow { query.trim() to pinnedIds }
+                .flatMapLatest { (search, pins) ->
+                    conversationsPager(query = search, pinnedIds = pins).flow
+                }
+                .cachedIn(scope)
+        }
 
         fun handleEvent(event: HistoryEvent) {
             when (event) {
+                is HistoryEvent.Open -> outerEventSink(HistoryNavigationEvent.OpenConversation(event.id))
                 is HistoryEvent.ChangeQuery -> {
                     query = event.query
                     expandedId = null
@@ -48,39 +62,56 @@ class HistoryPresenter : SubPresenter<Nothing, HistoryState> {
                     expandedId = null
                 }
                 is HistoryEvent.Rename -> {
-                    val conversation = conversations.firstOrNull { it.id == event.id } ?: return
-                    renameDraft = conversation.title
+                    renameDraft = event.title
                     renamingId = event.id
                     expandedId = null
                 }
                 is HistoryEvent.Delete -> {
-                    deletedIds = deletedIds + event.id
                     expandedId = null
+                    scope.launch {
+                        try {
+                            chatRepository.deleteConversation(event.id)
+                            pinnedIds = pinnedIds - event.id
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            actionFailed = true
+                        }
+                    }
                 }
                 is HistoryEvent.ChangeRenameDraft -> renameDraft = event.title
                 HistoryEvent.ConfirmRename -> {
                     val id = renamingId ?: return
                     val title = renameDraft.trim()
-                    if (title.isEmpty()) return
-                    titles = titles + (id to title)
-                    renamingId = null
+                    if (title.isEmpty() || savingRename) return
+                    savingRename = true
+                    scope.launch {
+                        try {
+                            chatRepository.renameConversation(id, title)
+                            renamingId = null
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            actionFailed = true
+                        } finally {
+                            savingRename = false
+                        }
+                    }
                 }
-                HistoryEvent.DismissRename -> renamingId = null
+                HistoryEvent.DismissRename -> if (!savingRename) renamingId = null
+                HistoryEvent.DismissError -> actionFailed = false
             }
         }
 
         return HistoryState(
-            conversations = ImmutableList(
-                conversations.filter {
-                    it.title.contains(query.trim(), ignoreCase = true) ||
-                        it.preview.contains(query.trim(), ignoreCase = true)
-                }
-            ),
-            savedCount = conversations.size,
+            conversations = conversations,
+            pinnedIds = pinnedIds,
             query = query,
             expandedId = expandedId,
             renamingId = renamingId,
             renameDraft = renameDraft,
+            savingRename = savingRename,
+            actionFailed = actionFailed,
             eventSink = ::handleEvent,
         )
     }

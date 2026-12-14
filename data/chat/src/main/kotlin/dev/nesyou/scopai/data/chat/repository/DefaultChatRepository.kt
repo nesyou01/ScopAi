@@ -51,6 +51,11 @@ class DefaultChatRepository(
     override suspend fun cancelPendingReply(conversationId: String): Boolean =
         chatDao.cancelPendingReply(conversationId, System.currentTimeMillis())
 
+    override suspend fun renameConversation(conversationId: String, title: String) {
+        require(title.isNotBlank()) { "A conversation title must contain text" }
+        chatDao.renameConversation(conversationId, title.trim())
+    }
+
     override suspend fun deleteConversation(conversationId: String) =
         chatDao.deleteConversation(conversationId)
 }

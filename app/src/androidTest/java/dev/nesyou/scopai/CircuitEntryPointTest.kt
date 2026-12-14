@@ -5,13 +5,24 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.nesyou.scopai.data.chat.paging.ConversationsPager
+import dev.nesyou.scopai.data.chat.repository.DefaultChatRepository
+import dev.nesyou.scopai.database.ScopAiDatabase
+import dev.nesyou.scopai.database.createScopAiDatabase
+import dev.nesyou.scopai.ui.conversation.history.HistoryPresenter
+import dev.nesyou.scopai.ui.conversation.history.HistoryUi
+import dev.nesyou.scopai.ui.core.theme.GrainAITheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,27 +33,47 @@ class CircuitEntryPointTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun historySubScreenPreservesSearchWhenDrawerReopensAndActivityRecreates() {
-        compose.onNodeWithContentDescription("Open sidebar").performClick()
-        compose.onNodeWithTag("history-screen").assertIsDisplayed()
-        compose.onNodeWithText("Explain something complex in a simple way.").assertIsDisplayed()
+    fun historySearchesPersistedConversationsAndRestoresItsQuery() = runTest {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = createScopAiDatabase(
+            Room.inMemoryDatabaseBuilder(context, ScopAiDatabase::class.java),
+            Dispatchers.IO,
+        )
+        try {
+            val dao = database.chatDao()
+            val repository = DefaultChatRepository(dao)
+            repository.send(null, "A calmer morning")
+            repository.send(null, "Explain something complex in a simple way.")
+            val presenter = HistoryPresenter(ConversationsPager(dao), repository)
+            val restoration = StateRestorationTester(compose)
+            restoration.setContent {
+                GrainAITheme { HistoryUi(presenter.present {}) }
+            }
 
-        val search = hasSetTextAction() and hasAnyAncestor(hasTestTag("history-screen"))
-        compose.onNode(search).performTextInput("calmer")
-        compose.onNodeWithText("A calmer morning").assertIsDisplayed()
-        compose.onNodeWithText("Explain something complex in a simple way.").assertDoesNotExist()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Explain something complex in a simple way.")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
 
-        compose.onNodeWithContentDescription("Close sidebar").performClick()
-        compose.onNodeWithContentDescription("Open sidebar").performClick()
-        compose.onNode(search).assertTextContains("calmer")
-        compose.onNodeWithText("A calmer morning").assertIsDisplayed()
+            val search = hasSetTextAction() and hasAnyAncestor(hasTestTag("history-screen"))
+            compose.onNode(search).performTextInput("calmer")
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Explain something complex in a simple way.")
+                    .fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithText("A calmer morning").assertIsDisplayed()
 
-        compose.activityRule.scenario.recreate()
+            restoration.emulateSavedInstanceStateRestore()
 
-        compose.onNodeWithTag("history-screen").assertIsDisplayed()
-        compose.onNode(search).assertTextContains("calmer")
-        compose.onNodeWithText("A calmer morning").assertIsDisplayed()
-        compose.onNodeWithText("Explain something complex in a simple way.").assertDoesNotExist()
+            compose.onNode(search).assertTextContains("calmer")
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("A calmer morning").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("A calmer morning").assertIsDisplayed()
+            compose.onNodeWithText("Explain something complex in a simple way.").assertDoesNotExist()
+        } finally {
+            database.close()
+        }
     }
 
     @Test

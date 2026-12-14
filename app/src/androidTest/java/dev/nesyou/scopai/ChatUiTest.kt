@@ -23,6 +23,7 @@ import com.slack.circuit.overlay.OverlayState
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.conversation.chat.ChatState
+import dev.nesyou.scopai.ui.conversation.chat.ChatUi
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -103,7 +104,7 @@ class ChatUiTest {
                         androidx.compose.ui.Modifier.height(180.dp),
                     ) {
                         ContentWithOverlays {
-                            dev.nesyou.scopai.ui.conversation.ChatUi(ChatState(models = null))
+                            ChatUi(ChatState(models = null))
                         }
                     }
                 }

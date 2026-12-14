@@ -37,5 +37,7 @@ interface ChatRepository {
      */
     suspend fun cancelPendingReply(conversationId: String): Boolean
 
+    suspend fun renameConversation(conversationId: String, title: String)
+
     suspend fun deleteConversation(conversationId: String)
 }

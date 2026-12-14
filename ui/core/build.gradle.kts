@@ -9,6 +9,7 @@ android {
 
 dependencies {
     api(projects.ui.resources)
+    api(libs.kotlinx.datetime)
 
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)

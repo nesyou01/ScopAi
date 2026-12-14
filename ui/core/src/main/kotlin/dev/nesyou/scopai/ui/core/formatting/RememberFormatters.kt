@@ -5,7 +5,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import java.text.NumberFormat
+import kotlin.time.Instant
+
+/** Remembers a Kotlin date formatter, for example "Dec 14, 2026". */
+@Composable
+fun rememberFormattedDate(millis: Long): String = remember(millis) {
+    val date = Instant.fromEpochMilliseconds(millis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    DateFormatter.format(date)
+}
 
 /** Formats bytes using Android units, updating when the value or locale changes. */
 @Composable
@@ -41,4 +56,12 @@ fun rememberFormatInteger(value: Int): String {
         val locale = configuration.locales[0]
         NumberFormat.getIntegerInstance(locale).format(value)
     }
+}
+
+private val DateFormatter = LocalDate.Format {
+    monthName(MonthNames.ENGLISH_ABBREVIATED)
+    char(' ')
+    day(Padding.NONE)
+    chars(", ")
+    year()
 }

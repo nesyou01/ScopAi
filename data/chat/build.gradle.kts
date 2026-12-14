@@ -8,6 +8,8 @@ android {
 
 dependencies {
     api(projects.domain)
+    api(libs.paging.common)
     implementation(projects.data.core)
     implementation(libs.room.runtime)
+    implementation(libs.room.paging)
 }

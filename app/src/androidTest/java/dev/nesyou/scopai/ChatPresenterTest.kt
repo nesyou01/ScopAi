@@ -4,25 +4,33 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.overlay.OverlayHost
 import com.slack.circuit.overlay.ReadOnlyOverlayApi
 import com.slack.circuit.overlay.rememberOverlayHost
+import dev.nesyou.scopai.data.chat.paging.MessagesPager
+import dev.nesyou.scopai.database.ScopAiDatabase
+import dev.nesyou.scopai.database.createScopAiDatabase
 import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
+import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.conversation.chat.ChatEvent
 import dev.nesyou.scopai.ui.conversation.chat.ChatPresenter
 import dev.nesyou.scopai.ui.conversation.chat.ChatState
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -38,6 +46,23 @@ class ChatPresenterTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
     private lateinit var overlayHost: OverlayHost
+    private val messageDatabase = lazy {
+        createScopAiDatabase(
+            Room.inMemoryDatabaseBuilder(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+                ScopAiDatabase::class.java,
+            ),
+            Dispatchers.IO,
+        )
+    }
+
+    @After
+    fun closeMessageDatabase() {
+        if (messageDatabase.isInitialized()) messageDatabase.value.close()
+    }
+
+    private fun createPresenter(repository: ModelRepository, downloads: ModelDownloads) =
+        ChatPresenter(repository, downloads, MessagesPager(messageDatabase.value.chatDao()), null)
 
     @Test
     fun downloadActionsReachTheServiceAndFailuresRemainVisibleUntilDismissed() {
@@ -45,7 +70,7 @@ class ChatPresenterTest {
         val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(ImmutableList()) }
         }
-        val presenter = ChatPresenter(repository, downloads)
+        val presenter = createPresenter(repository, downloads)
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
@@ -77,7 +102,7 @@ class ChatPresenterTest {
                 models.onStart { subscriptions.incrementAndGet() }
         }
         val downloads = RecordingDownloads()
-        val presenter = ChatPresenter(repository, downloads)
+        val presenter = createPresenter(repository, downloads)
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
@@ -117,7 +142,7 @@ class ChatPresenterTest {
             override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
         }
         val downloads = RecordingDownloads()
-        val presenter = ChatPresenter(repository, downloads)
+        val presenter = createPresenter(repository, downloads)
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
@@ -147,7 +172,7 @@ class ChatPresenterTest {
         val repository = object : FakeModelRepository(initialSelectedModelId = "active") {
             override fun getModels(): Flow<ImmutableList<AiModel>> = catalog
         }
-        val presenter = ChatPresenter(repository, RecordingDownloads())
+        val presenter = createPresenter(repository, RecordingDownloads())
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
@@ -204,7 +229,7 @@ class ChatPresenterTest {
         val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(request.await()) }
         }
-        val presenter = ChatPresenter(repository, RecordingDownloads())
+        val presenter = createPresenter(repository, RecordingDownloads())
         var latest: ChatState? = null
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {

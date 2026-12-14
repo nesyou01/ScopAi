@@ -108,7 +108,19 @@
     <string name="history_cancel">Cancel</string>
     <string name="history_actions_expanded">Actions expanded</string>
     <string name="history_actions_collapsed">Actions collapsed</string>
+    <string name="history_loading">Loading conversations…</string>
+    <string name="history_load_error">Couldn’t load conversations.</string>
+    <string name="history_action_error">Couldn’t update the conversation. Please try again.</string>
+    <string name="history_retry">Try again</string>
+    <string name="history_dismiss_error">Dismiss</string>
     <string name="history_empty">No saved conversations yet.</string>
     <string name="history_no_results">No conversations found.</string>
+    <string name="chat_messages_loading">Loading messages…</string>
+    <string name="chat_messages_empty">No messages in this conversation yet.</string>
+    <string name="chat_messages_load_error">Couldn’t load messages.</string>
+    <string name="chat_messages_retry">Try again</string>
+    <string name="chat_reply_generating">Generating…</string>
+    <string name="chat_reply_failed">Reply failed.</string>
+    <string name="chat_reply_cancelled">Reply cancelled.</string>
     <string name="copy_response">Copy response</string>
 </resources>

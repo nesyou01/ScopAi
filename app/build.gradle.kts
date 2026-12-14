@@ -41,6 +41,7 @@ dependencies {
 
 
     implementation(libs.room.runtime)
+    implementation(libs.room.paging)
     implementation(libs.sqlite.bundled)
     ksp(libs.room.compiler)
 
@@ -52,6 +53,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.circuit.test)
     androidTestImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.paging.testing)
 }
 
 room {

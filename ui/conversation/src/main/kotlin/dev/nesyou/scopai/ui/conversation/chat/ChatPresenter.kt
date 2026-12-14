@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.cachedIn
 import com.slack.circuit.overlay.LocalOverlayHost
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import dev.nesyou.scopai.data.chat.paging.MessagesPager
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
@@ -22,6 +24,7 @@ import me.tatarka.inject.annotations.Inject
 class ChatPresenter(
     private val modelRepository: ModelRepository,
     private val modelDownloads: ModelDownloads,
+    private val messagesPager: MessagesPager,
     @Assisted private val conversationId: String?,
 ) : Presenter<ChatState> {
 
@@ -30,6 +33,9 @@ class ChatPresenter(
         val models = remember { modelRepository.getModels() }
             .collectAsStateWithLifecycle(initialValue = null)
         val scope = rememberCoroutineScope()
+        val messages = remember(messagesPager, conversationId, scope) {
+            conversationId?.let { messagesPager(it).flow.cachedIn(scope) }
+        }
         val selectedModel = remember { modelRepository.getSelectedModel() }
             .collectAsStateWithLifecycle(initialValue = null)
         val overlayHost = LocalOverlayHost.current
@@ -49,6 +55,7 @@ class ChatPresenter(
 
         return ChatState(
             models = models.value,
+            messages = messages,
             selectedModel = selectedModel.value,
             eventSink = ::handleEvent,
         )
