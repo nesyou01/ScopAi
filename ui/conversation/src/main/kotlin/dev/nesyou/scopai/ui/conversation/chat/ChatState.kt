@@ -1,4 +1,4 @@
-package dev.nesyou.scopai.ui.conversation
+package dev.nesyou.scopai.ui.conversation.chat
 
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState

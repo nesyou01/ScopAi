@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,9 +20,12 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import dev.nesyou.scopai.ui.conversation.chat.ChatEvent
+import dev.nesyou.scopai.ui.conversation.chat.ChatState
 import dev.nesyou.scopai.ui.conversation.components.AssistantMessage
 import dev.nesyou.scopai.ui.conversation.components.MessageComposer
 import dev.nesyou.scopai.ui.conversation.components.UserMessage
+import dev.nesyou.scopai.ui.conversation.components.WelcomeContent
 import dev.nesyou.scopai.ui.core.components.LargeLayout
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.core.theme.ScreenHorizontalPadding
@@ -32,7 +36,14 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class ChatUiFactory : Ui.Factory {
     override fun create(screen: Screen, context: CircuitContext): Ui<*>? = when (screen) {
-        ChatScreen -> ui<ChatState> { state, modifier -> ChatUi(state, modifier) }
+        is ChatScreen -> ui<ChatState> { state, modifier ->
+            ChatUi(
+                state = state,
+                modifier = modifier,
+                conversationId = screen.conversationId
+            )
+        }
+
         else -> null
     }
 }
@@ -41,6 +52,7 @@ class ChatUiFactory : Ui.Factory {
 fun ChatUi(
     state: ChatState,
     modifier: Modifier = Modifier,
+    conversationId: String?
 ) {
     val draft = rememberTextFieldState()
 
@@ -56,13 +68,15 @@ fun ChatUi(
             Box(
                 modifier = Modifier.weight(1F),
             ) {
-//            WelcomeContent(
-//                onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
-//                onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
-//                selectedModelName = state.selectedModel?.name,
-//            )
-
-                Chat()
+                if (conversationId == null) {
+                    WelcomeContent(
+                        onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
+                        onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
+                        selectedModelName = state.selectedModel?.name,
+                    )
+                } else {
+                    Chat()
+                }
             }
 
             MessageComposer(
@@ -123,7 +137,7 @@ private fun Chat(
 @Composable
 private fun ChatPreview() {
     GrainAITheme(darkTheme = false) {
-        ChatUi(state = ChatState(models = null))
+        ChatUi(state = ChatState(models = null), conversationId = "morning")
     }
 }
 
@@ -131,6 +145,6 @@ private fun ChatPreview() {
 @Composable
 private fun ChatDarkPreview() {
     GrainAITheme(darkTheme = true) {
-        ChatUi(state = ChatState(models = null))
+        ChatUi(state = ChatState(models = null), conversationId = "morning")
     }
 }

@@ -1,4 +1,4 @@
-package dev.nesyou.scopai.ui.conversation
+package dev.nesyou.scopai.ui.conversation.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -15,13 +15,16 @@ import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsOverlay
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import kotlinx.coroutines.launch
+import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
 class ChatPresenter(
     private val modelRepository: ModelRepository,
     private val modelDownloads: ModelDownloads,
+    @Assisted private val conversationId: String?,
 ) : Presenter<ChatState> {
+
     @Composable
     override fun present(): ChatState {
         val models = remember { modelRepository.getModels() }
@@ -73,14 +76,14 @@ class ChatPresenter(
 
 @Inject
 class ChatPresenterFactory(
-    private val presenter: () -> ChatPresenter,
+    private val presenter: (String?) -> ChatPresenter,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
         navigator: Navigator,
         context: CircuitContext,
     ): Presenter<*>? = when (screen) {
-        ChatScreen -> presenter()
+        is ChatScreen -> presenter(screen.conversationId)
         else -> null
     }
 }

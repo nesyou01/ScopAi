@@ -33,14 +33,14 @@ fun MainUi(
     downloadedCount: Int = 0,
     onModelsSheet: () -> Unit = {},
 ) {
-    val navStack = rememberSaveableNavStack(root = ChatScreen)
+    val navStack = rememberSaveableNavStack(root = ChatScreen())
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val navigator = rememberCircuitNavigator(navStack, enableBackHandler = drawerState.isClosed)
     val decoratorFactory = remember { GestureNavigationDecorationFactory() }
     val scope = rememberCoroutineScope()
     val closeSidebar: () -> Unit = { scope.launch { drawerState.close() } }
     val newChat: () -> Unit = {
-        navigator.resetRoot(ChatScreen)
+        navigator.resetRoot(ChatScreen())
         closeSidebar()
     }
 

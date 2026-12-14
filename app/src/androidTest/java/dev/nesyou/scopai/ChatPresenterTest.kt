@@ -14,9 +14,9 @@ import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.model.ImmutableList
-import dev.nesyou.scopai.ui.conversation.ChatEvent
-import dev.nesyou.scopai.ui.conversation.ChatPresenter
-import dev.nesyou.scopai.ui.conversation.ChatState
+import dev.nesyou.scopai.ui.conversation.chat.ChatEvent
+import dev.nesyou.scopai.ui.conversation.chat.ChatPresenter
+import dev.nesyou.scopai.ui.conversation.chat.ChatState
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow

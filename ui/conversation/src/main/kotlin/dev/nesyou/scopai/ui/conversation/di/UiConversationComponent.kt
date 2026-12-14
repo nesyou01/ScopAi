@@ -5,8 +5,8 @@ import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.subcircuit.SubPresenterFactory
 import com.slack.circuit.subcircuit.SubUiFactory
 import dev.nesyou.scopai.data.core.scopes.ActivityScope
-import dev.nesyou.scopai.ui.conversation.ChatPresenterFactory
 import dev.nesyou.scopai.ui.conversation.ChatUiFactory
+import dev.nesyou.scopai.ui.conversation.chat.ChatPresenterFactory
 import dev.nesyou.scopai.ui.conversation.history.HistoryPresenterFactory
 import dev.nesyou.scopai.ui.conversation.history.HistoryUiFactory
 import me.tatarka.inject.annotations.IntoSet
