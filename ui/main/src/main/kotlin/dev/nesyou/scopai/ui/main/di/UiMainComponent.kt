@@ -13,26 +13,13 @@ import dev.nesyou.scopai.data.core.scopes.ActivityScope
 import dev.nesyou.scopai.ui.conversation.di.UiConversationComponent
 import dev.nesyou.scopai.ui.main.AppContent
 import dev.nesyou.scopai.ui.main.Content
-import dev.nesyou.scopai.ui.main.main.MainPresenterFactory
-import dev.nesyou.scopai.ui.main.main.MainUiFactory
 import dev.nesyou.scopai.ui.navigation.AppScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import me.tatarka.inject.annotations.IntoSet
 import me.tatarka.inject.annotations.Provides
 
 interface UiMainComponent : UiConversationComponent {
-    @Provides
-    @IntoSet
-    @ActivityScope
-    fun provideMainPresenterFactory(factory: MainPresenterFactory): Presenter.Factory = factory
-
-    @Provides
-    @IntoSet
-    @ActivityScope
-    fun provideMainUiFactory(factory: MainUiFactory): Ui.Factory = factory
-
     @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @ActivityScope

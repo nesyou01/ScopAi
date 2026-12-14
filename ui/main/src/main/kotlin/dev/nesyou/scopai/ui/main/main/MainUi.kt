@@ -4,62 +4,43 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
-import com.slack.circuit.foundation.CircuitContent
-import com.slack.circuit.runtime.CircuitContext
-import com.slack.circuit.runtime.screen.Screen
-import com.slack.circuit.runtime.ui.Ui
-import com.slack.circuit.runtime.ui.ui
+import com.slack.circuit.foundation.NavigableCircuitContent
+import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
+import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.subcircuit.SubCircuitContent
-import dev.nesyou.scopai.ui.conversation.ChatEvent
-import dev.nesyou.scopai.ui.conversation.ChatPresenter
+import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import dev.nesyou.scopai.ui.main.components.MainSidebar
 import dev.nesyou.scopai.ui.main.components.MainTopBar
+import dev.nesyou.scopai.ui.navigation.ChatScreen
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
-import dev.nesyou.scopai.ui.navigation.MainScreen
 import dev.nesyou.scopai.ui.navigation.SettingsScreen
 import kotlinx.coroutines.launch
-import me.tatarka.inject.annotations.Inject
-
-@Inject
-class MainUiFactory(
-    private val chatPresenter: ChatPresenter,
-) : Ui.Factory {
-    override fun create(screen: Screen, context: CircuitContext): Ui<*>? = when (screen) {
-        MainScreen -> ui<MainState> { state, modifier ->
-            val chatState = chatPresenter.present()
-            MainUi(
-                state = state,
-                modifier = modifier,
-                downloadedCount = chatState.downloadedCount,
-                onModels = { chatState.eventSink(ChatEvent.ShowModels) },
-            )
-        }
-
-        else -> null
-    }
-}
 
 @Composable
 fun MainUi(
-    state: MainState,
     modifier: Modifier = Modifier,
     downloadedCount: Int = 0,
-    onModels: () -> Unit = {},
+    onModelsSheet: () -> Unit = {},
 ) {
+    val navStack = rememberSaveableNavStack(root = ChatScreen)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val navigator = rememberCircuitNavigator(navStack, enableBackHandler = drawerState.isClosed)
+    val decoratorFactory = remember { GestureNavigationDecorationFactory() }
     val scope = rememberCoroutineScope()
     val closeSidebar: () -> Unit = { scope.launch { drawerState.close() } }
     val newChat: () -> Unit = {
-        state.eventSink(MainEvent.NewChat)
+        navigator.resetRoot(ChatScreen)
         closeSidebar()
     }
 
@@ -68,23 +49,26 @@ fun MainUi(
         modifier = modifier.testTag("main-screen"),
         drawerContent = {
             ModalDrawerSheet(
+                drawerState = drawerState,
                 drawerShape = RectangleShape,
-                drawerContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
             ) {
                 MainSidebar(
                     isOpen = drawerState.isOpen,
                     downloadedCount = downloadedCount,
-                    settingsSelected = state.mainScreen == SettingsScreen,
+                    settingsSelected = navigator.peek() == SettingsScreen,
                     onClose = closeSidebar,
                     onNewChat = newChat,
                     onModels = {
                         scope.launch {
                             drawerState.close()
-                            onModels()
+                            onModelsSheet()
                         }
                     },
                     onSettings = {
-                        state.eventSink(MainEvent.ChangeMainScreen(SettingsScreen))
+                        if (navigator.peek() != SettingsScreen) {
+                            navigator.goTo(SettingsScreen)
+                        }
                         closeSidebar()
                     },
                 ) {
@@ -104,13 +88,14 @@ fun MainUi(
                 )
             },
         ) { padding ->
-            CircuitContent(
-                screen = state.mainScreen,
+            NavigableCircuitContent(
+                navigator = navigator,
+                navStack = navStack,
+                decoratorFactory = decoratorFactory,
                 modifier = Modifier
                     .padding(padding)
                     .consumeWindowInsets(padding)
                     .fillMaxSize(),
-                onNavEvent = { state.eventSink(MainEvent.OnNavEvent(it)) },
             )
         }
     }

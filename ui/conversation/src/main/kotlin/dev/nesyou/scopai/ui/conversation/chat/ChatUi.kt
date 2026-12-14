@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,32 +44,34 @@ fun ChatUi(
 ) {
     val draft = rememberTextFieldState()
 
-    LargeLayout(
+    Scaffold(
         modifier = modifier
             .testTag("chat-screen")
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
+    ) { padding ->
+        LargeLayout(
             modifier = Modifier
-                .weight(1F)
-                .padding(top = 16.dp, bottom = 8.dp),
+                .padding(padding),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Box(
+                modifier = Modifier.weight(1F),
+            ) {
 //            WelcomeContent(
 //                onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
 //                onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
 //                selectedModelName = state.selectedModel?.name,
 //            )
 
-            Chat()
-        }
+                Chat()
+            }
 
-        MessageComposer(
-            draft = draft,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenHorizontalPadding),
-        )
+            MessageComposer(
+                draft = draft,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenHorizontalPadding),
+            )
+        }
     }
 }
 
