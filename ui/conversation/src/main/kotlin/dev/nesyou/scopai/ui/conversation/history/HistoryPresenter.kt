@@ -14,9 +14,10 @@ import com.slack.circuit.subcircuit.SubPresenterFactory
 import com.slack.circuit.subcircuit.SubScreen
 import dev.nesyou.scopai.data.chat.paging.ConversationsPager
 import dev.nesyou.scopai.domain.chat.repository.ChatRepository
+import dev.nesyou.scopai.ui.core.components.LocalSnackbarHostState
 import dev.nesyou.scopai.ui.navigation.HistoryNavigationEvent
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
-import kotlinx.coroutines.CancellationException
+import dev.nesyou.scopai.ui.resources.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -35,12 +36,13 @@ class HistoryPresenter(
         var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
         var renamingId by rememberSaveable { mutableStateOf<String?>(null) }
         var renameDraft by rememberSaveable { mutableStateOf("") }
-        var actionFailed by remember { mutableStateOf(false) }
+        val snackbar = LocalSnackbarHostState.current
+        val actionError = R.string.history_action_error
         var savingRename by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         val conversations = remember {
             snapshotFlow { query.trim() to pinnedIds }
-                .flatMapLatest { (search, pins) ->
+                .flatMapLatest { [search, pins] ->
                     conversationsPager(query = search, pinnedIds = pins).flow
                 }
                 .cachedIn(scope)
@@ -72,10 +74,8 @@ class HistoryPresenter(
                         try {
                             chatRepository.deleteConversation(event.id)
                             pinnedIds = pinnedIds - event.id
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
                         } catch (_: Exception) {
-                            actionFailed = true
+                            snackbar.showSnackbar(actionError)
                         }
                     }
                 }
@@ -89,17 +89,15 @@ class HistoryPresenter(
                         try {
                             chatRepository.renameConversation(id, title)
                             renamingId = null
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
                         } catch (_: Exception) {
-                            actionFailed = true
+                            savingRename = false
+                            snackbar.showSnackbar(actionError)
                         } finally {
                             savingRename = false
                         }
                     }
                 }
                 HistoryEvent.DismissRename -> if (!savingRename) renamingId = null
-                HistoryEvent.DismissError -> actionFailed = false
             }
         }
 
@@ -111,7 +109,6 @@ class HistoryPresenter(
             renamingId = renamingId,
             renameDraft = renameDraft,
             savingRename = savingRename,
-            actionFailed = actionFailed,
             eventSink = ::handleEvent,
         )
     }

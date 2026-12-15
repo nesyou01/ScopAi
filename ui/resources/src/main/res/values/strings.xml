@@ -89,6 +89,7 @@
     <string name="history_dismiss_error">Dismiss</string>
     <string name="history_empty">No saved conversations yet.</string>
     <string name="history_no_results">No conversations found.</string>
+    <string name="chat_save_error">Couldn’t save your message. Please try again.</string>
     <string name="chat_messages_loading">Loading messages…</string>
     <string name="chat_messages_empty">No messages in this conversation yet.</string>
     <string name="chat_messages_load_error">Couldn’t load messages.</string>
@@ -97,4 +98,7 @@
     <string name="chat_reply_failed">Reply failed.</string>
     <string name="chat_reply_cancelled">Reply cancelled.</string>
     <string name="copy_response">Copy response</string>
+    <string name="model_action_error">Couldn’t update the model. Please try again.</string>
+    <string name="models_load_error">Couldn’t load AI models. Please try again.</string>
+    <string name="snackbar_label">Notification</string>
 </resources>

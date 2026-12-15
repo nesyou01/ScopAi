@@ -47,7 +47,11 @@ internal fun ModelSheetTestContent(
     }
     DisposableEffect(database) { onDispose { database.close() } }
     val presenter = remember(repository, downloads, database) {
-        ChatPresenter(repository, downloads, MessagesPager(database.chatDao()), null)
+        ChatPresenter(
+            repository, downloads, MessagesPager(database.chatDao()),
+            dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(database.chatDao()),
+            null, com.slack.circuit.runtime.Navigator.NoOp,
+        )
     }
     ChatUi(presenter.present())
 }

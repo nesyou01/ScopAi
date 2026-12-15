@@ -31,7 +31,9 @@ import dev.nesyou.scopai.ui.resources.R
 @Composable
 internal fun MessageComposer(
     draft: TextFieldState,
+    onSend: () -> Unit,
     modifier: Modifier = Modifier,
+    saving: Boolean = false,
 ) {
     val label = stringResource(R.string.message_label)
 
@@ -57,6 +59,7 @@ internal fun MessageComposer(
 
                 BasicTextField(
                     state = draft,
+                    enabled = !saving,
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = label },
@@ -92,8 +95,8 @@ internal fun MessageComposer(
                     )
 
                     FilledIconButton(
-                        onClick = {},
-                        enabled = false,
+                        onClick = onSend,
+                        enabled = !saving && draft.text.isNotBlank(),
                         modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,

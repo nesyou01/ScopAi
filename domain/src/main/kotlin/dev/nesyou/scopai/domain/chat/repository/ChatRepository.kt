@@ -7,6 +7,13 @@ import dev.nesyou.scopai.domain.chat.model.PendingReply
 import kotlinx.coroutines.flow.Flow
 
 interface ChatRepository {
+    /**
+     * Atomically saves a user message without starting an assistant reply.
+     * A null ID creates a conversation. Returns its ID.
+     * Rejects blank text, missing conversations and overlapping generation.
+     */
+    suspend fun saveMessage(conversationId: String?, content: String): String
+
     fun observeConversations(): Flow<List<Conversation>>
     fun observeMessages(conversationId: String): Flow<List<Message>>
 

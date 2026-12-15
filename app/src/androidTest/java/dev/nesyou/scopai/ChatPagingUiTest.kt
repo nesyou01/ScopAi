@@ -3,6 +3,7 @@ package dev.nesyou.scopai
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.paging.LoadState
@@ -14,6 +15,7 @@ import dev.nesyou.scopai.domain.chat.model.MessageRole
 import dev.nesyou.scopai.domain.chat.model.MessageStatus
 import dev.nesyou.scopai.ui.conversation.chat.ChatState
 import dev.nesyou.scopai.ui.conversation.chat.ChatUi
+import dev.nesyou.scopai.ui.core.components.AppSnackbarProvider
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
@@ -64,7 +66,7 @@ class ChatPagingUiTest {
         showMessages(emptyList(), refresh = LoadState.Error(IllegalStateException("Unavailable")))
 
         compose.onNodeWithText("Couldn’t load messages.").assertIsDisplayed()
-        compose.onNodeWithText("Try again").assertIsDisplayed()
+        compose.onAllNodesWithText("Try again")[0].assertIsDisplayed()
         compose.onNodeWithText("No messages in this conversation yet.").assertDoesNotExist()
     }
 
@@ -85,7 +87,9 @@ class ChatPagingUiTest {
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
                 GrainAITheme {
-                    ChatUi(ChatState(models = null, messages = pages), conversationId = "chat")
+                    AppSnackbarProvider {
+                        ChatUi(ChatState(models = null, messages = pages), conversationId = "chat")
+                    }
                 }
             }
         }

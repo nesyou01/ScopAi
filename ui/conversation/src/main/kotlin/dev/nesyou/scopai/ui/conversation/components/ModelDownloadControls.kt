@@ -127,7 +127,10 @@ internal fun ModelDownloadControls(
 }
 
 @Composable
-private fun failureText(failure: DownloadFailure?): String = stringResource(
+private fun failureText(failure: DownloadFailure?): String =
+    stringResource(modelDownloadFailureMessage(failure))
+
+internal fun modelDownloadFailureMessage(failure: DownloadFailure?): Int =
     when (failure) {
         DownloadFailure.INSUFFICIENT_STORAGE -> R.string.model_download_error_space
         DownloadFailure.STORAGE_UNAVAILABLE -> R.string.model_download_error_storage
@@ -136,5 +139,4 @@ private fun failureText(failure: DownloadFailure?): String = stringResource(
         DownloadFailure.CANNOT_START -> R.string.model_download_error_start
         DownloadFailure.CLEANUP_FAILED -> R.string.model_download_error_cleanup
         DownloadFailure.NETWORK, DownloadFailure.INTERRUPTED, null -> R.string.model_download_error_network
-    },
-)
+    }

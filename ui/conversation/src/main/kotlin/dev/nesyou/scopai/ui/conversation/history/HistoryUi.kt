@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,9 +51,9 @@ fun HistoryUi(
     val conversations = state.conversations.collectAsLazyPagingItems()
     val refresh = conversations.loadState.refresh
 
-    val loadFailed = refresh is LoadState.Error ||
-            conversations.loadState.append is LoadState.Error ||
-            conversations.loadState.prepend is LoadState.Error
+    val loadError = listOf(refresh, conversations.loadState.append, conversations.loadState.prepend)
+        .filterIsInstance<LoadState.Error>().firstOrNull()
+    val loadFailed = loadError != null
 
     Column(modifier = modifier.testTag("history-screen")) {
         LazyColumn(
@@ -96,18 +94,6 @@ fun HistoryUi(
                     )
                 }
             }
-            if (state.actionFailed) {
-                item(key = "action-error") {
-                    Text(
-                        stringResource(SharedR.string.history_action_error),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                    TextButton(onClick = { state.eventSink(HistoryEvent.DismissError) }) {
-                        Text(stringResource(SharedR.string.history_dismiss_error))
-                    }
-                }
-            }
-
             items(
                 count = conversations.itemCount,
                 key = conversations.itemKey { it.id },
@@ -164,57 +150,11 @@ fun HistoryUi(
                     .padding(horizontal = 16.dp),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(SharedR.string.history_load_error),
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.error,
-                )
-
                 TextButton(onClick = conversations::retry) {
                     Text(stringResource(SharedR.string.history_retry))
                 }
             }
         }
-    }
-
-    if (state.renamingId != null) {
-        AlertDialog(
-            onDismissRequest = { state.eventSink(HistoryEvent.DismissRename) },
-            title = { Text(stringResource(SharedR.string.history_rename_title)) },
-            text = {
-                Column {
-                    if (state.actionFailed) {
-                        Text(
-                            stringResource(SharedR.string.history_action_error),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                    OutlinedTextField(
-                        value = state.renameDraft,
-                        onValueChange = { state.eventSink(HistoryEvent.ChangeRenameDraft(it)) },
-                        label = { Text(stringResource(SharedR.string.history_conversation_title)) },
-                        singleLine = true,
-                        enabled = !state.savingRename,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { state.eventSink(HistoryEvent.ConfirmRename) },
-                    enabled = state.renameDraft.isNotBlank() && !state.savingRename,
-                ) {
-                    Text(stringResource(SharedR.string.history_save))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { state.eventSink(HistoryEvent.DismissRename) },
-                    enabled = !state.savingRename,
-                ) {
-                    Text(stringResource(SharedR.string.history_cancel))
-                }
-            },
-        )
     }
 }
 

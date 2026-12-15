@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.platform.app.InstrumentationRegistry
-import com.slack.circuit.overlay.ContentWithOverlays
 import dev.nesyou.scopai.data.models.downloads.ModelDownloadFiles
 import dev.nesyou.scopai.data.models.local.entities.DownloadState
 import dev.nesyou.scopai.di.AndroidApplicationComponent
@@ -37,6 +36,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
+import dev.nesyou.scopai.SnackbarContentWithOverlays as ContentWithOverlays
 
 class ModelDownloadsUiTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()

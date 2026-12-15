@@ -13,7 +13,6 @@ data class HistoryState(
     val renamingId: String? = null,
     val renameDraft: String = "",
     val savingRename: Boolean = false,
-    val actionFailed: Boolean = false,
     val eventSink: (HistoryEvent) -> Unit = {},
 ) : SubCircuitUiState
 
@@ -27,5 +26,4 @@ sealed interface HistoryEvent {
     data class ChangeRenameDraft(val title: String) : HistoryEvent
     data object ConfirmRename : HistoryEvent
     data object DismissRename : HistoryEvent
-    data object DismissError : HistoryEvent
 }

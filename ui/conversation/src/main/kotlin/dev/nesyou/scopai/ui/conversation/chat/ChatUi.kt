@@ -10,15 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,8 +70,6 @@ fun ChatUi(
     modifier: Modifier = Modifier,
     conversationId: String? = null,
 ) {
-    val draft = key(conversationId) { rememberTextFieldState() }
-
     Scaffold(
         modifier = modifier.testTag("chat-screen"),
     ) { padding ->
@@ -85,7 +80,7 @@ fun ChatUi(
             Box(modifier = Modifier.weight(1f)) {
                 if (conversationId == null) {
                     WelcomeContent(
-                        onChangeDraft = draft::setTextAndPlaceCursorAtEnd,
+                        onChangeDraft = { state.eventSink(ChatEvent.ChangeDraft(it)) },
                         onChooseModel = { state.eventSink(ChatEvent.ShowModels) },
                         selectedModelName = state.selectedModel?.name,
                     )
@@ -105,7 +100,9 @@ fun ChatUi(
             }
 
             MessageComposer(
-                draft = draft,
+                draft = state.draft,
+                onSend = { state.eventSink(ChatEvent.Send) },
+                saving = state.saving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ScreenHorizontalPadding),
@@ -120,9 +117,9 @@ private fun Chat(
     items: LazyPagingItems<Message>
 ) {
     val refresh = items.loadState.refresh
-    val loadFailed = refresh is LoadState.Error ||
-            items.loadState.append is LoadState.Error ||
-            items.loadState.prepend is LoadState.Error
+    val loadError = listOf(refresh, items.loadState.append, items.loadState.prepend)
+        .filterIsInstance<LoadState.Error>().firstOrNull()
+    val loadFailed = loadError != null
 
     Column(modifier = modifier.fillMaxSize()) {
         if (
@@ -211,11 +208,6 @@ private fun Chat(
                     .padding(horizontal = ScreenHorizontalPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(R.string.chat_messages_load_error),
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.error,
-                )
                 TextButton(onClick = items::retry) {
                     Text(stringResource(R.string.chat_messages_retry))
                 }

@@ -8,6 +8,7 @@ import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.subcircuit.LocalSubCircuit
 import com.slack.circuit.subcircuit.SubCircuit
+import dev.nesyou.scopai.ui.core.components.AppSnackbarProvider
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.main.main.MainUi
 import me.tatarka.inject.annotations.Inject
@@ -24,13 +25,15 @@ class AppContent(
             circuit = circuit
         ) {
             GrainAITheme {
-                Surface {
-                    CompositionLocalProvider(LocalSubCircuit provides subCircuit) {
-                        ContentWithOverlays {
-                            MainUi(
-                                downloadedCount = 0,
-                                onModelsSheet = { },
-                            )
+                AppSnackbarProvider {
+                    Surface {
+                        CompositionLocalProvider(LocalSubCircuit provides subCircuit) {
+                            ContentWithOverlays {
+                                MainUi(
+                                    downloadedCount = 0,
+                                    onModelsSheet = { },
+                                )
+                            }
                         }
                     }
                 }

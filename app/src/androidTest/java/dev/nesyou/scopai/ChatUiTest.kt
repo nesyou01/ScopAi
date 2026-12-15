@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.overlay.LocalOverlayState
 import com.slack.circuit.overlay.OverlayState
 import dev.nesyou.scopai.domain.aimodels.model.ModelDownload
@@ -31,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import dev.nesyou.scopai.SnackbarContentWithOverlays as ContentWithOverlays
 
 @RunWith(AndroidJUnit4::class)
 class ChatUiTest {
@@ -92,7 +92,7 @@ class ChatUiTest {
             .performTextInput(" Let's begin.")
         compose.onNodeWithText("Help me turn an idea into a plan.", substring = true)
             .assertTextContains("Let's begin.", substring = true)
-        compose.onNodeWithContentDescription("Send message").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Send message").assertIsEnabled()
     }
 
     @Test

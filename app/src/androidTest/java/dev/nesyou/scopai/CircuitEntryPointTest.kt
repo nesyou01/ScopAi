@@ -47,7 +47,7 @@ class CircuitEntryPointTest {
             val presenter = HistoryPresenter(ConversationsPager(dao), repository)
             val restoration = StateRestorationTester(compose)
             restoration.setContent {
-                GrainAITheme { HistoryUi(presenter.present {}) }
+                GrainAITheme { dev.nesyou.scopai.ui.core.components.AppSnackbarProvider { HistoryUi(presenter.present {}) } }
             }
 
             compose.waitUntil(5_000) {

@@ -1,5 +1,6 @@
 package dev.nesyou.scopai.ui.conversation.chat
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.paging.PagingData
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -14,6 +15,8 @@ data class ChatState(
     val eventSink: (ChatEvent) -> Unit = {},
     val selectedModel: AiModel? = null,
     val messages: Flow<PagingData<Message>>? = null,
+    val draft: TextFieldState = TextFieldState(),
+    val saving: Boolean = false,
 ) : CircuitUiState {
     val downloadedCount: Int
         get() = models?.count { it.download.status == DownloadStatus.DOWNLOADED } ?: 0
@@ -22,4 +25,6 @@ data class ChatState(
 
 sealed interface ChatEvent : CircuitUiEvent {
     data object ShowModels : ChatEvent
+    data class ChangeDraft(val text: String) : ChatEvent
+    data object Send : ChatEvent
 }

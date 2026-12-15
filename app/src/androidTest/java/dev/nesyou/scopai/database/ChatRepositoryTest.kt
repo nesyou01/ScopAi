@@ -30,6 +30,53 @@ class ChatRepositoryTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
+    fun saveOnlyCreatesAndAppendsUserMessagesWithoutAssistantPlaceholders() = runTest {
+        withRepository { repository ->
+            val id = repository.saveMessage(null, "Hello")
+            assertEquals(id, repository.saveMessage(id, "Next"))
+            val other = repository.saveMessage(null, "Other")
+            val messages = repository.observeMessages(id).first()
+            assertEquals(listOf("Hello", "Next"), messages.map { it.content })
+            assertEquals(listOf(0L, 1L), messages.map { it.position })
+            assertTrue(messages.all { it.role == MessageRole.USER && it.status == MessageStatus.COMPLETE })
+            assertEquals("Hello", repository.observeConversations().first().single { it.id == id }.title)
+            assertEquals(listOf("Other"), repository.observeMessages(other).first().map { it.content })
+        }
+    }
+
+    @Test
+    fun saveOnlyRejectsBlankMissingAndGeneratingConversations() = runTest {
+        withRepository { repository ->
+            try {
+                repository.saveMessage(null, "  \n ")
+                fail("Blank input must be rejected")
+            } catch (_: IllegalArgumentException) {
+                // Expected.
+            }
+            expectIllegalState { repository.saveMessage("missing", "Hello") }
+            assertTrue(repository.observeConversations().first().isEmpty())
+            val reply = repository.send(null, "Question")
+            expectIllegalState { repository.saveMessage(reply.conversationId, "Overlap") }
+            assertEquals(2, repository.observeMessages(reply.conversationId).first().size)
+        }
+    }
+
+    @Test
+    fun savedUserMessagesSurviveReopen() = runTest {
+        val name = "save-only-" + UUID.randomUUID() + ".db"
+        try {
+            val id = withRepository(name) { it.saveMessage(null, "こんにちは") }
+            withRepository(name) { repository ->
+                repository.saveMessage(id, "Again")
+                assertEquals(listOf("こんにちは", "Again"),
+                    repository.observeMessages(id).first().map { it.content })
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
     fun firstSendCreatesAConversationAndOrderedPairWhileOtherChatsStaySeparate() = runTest {
         withRepository { repository ->
             assertTrue(repository.observeConversations().first().isEmpty())

@@ -7,7 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.overlay.OverlayHost
 import com.slack.circuit.overlay.ReadOnlyOverlayApi
 import com.slack.circuit.overlay.rememberOverlayHost
@@ -39,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.atomic.AtomicInteger
+import dev.nesyou.scopai.SnackbarContentWithOverlays as ContentWithOverlays
 
 @OptIn(ReadOnlyOverlayApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -62,10 +62,14 @@ class ChatPresenterTest {
     }
 
     private fun createPresenter(repository: ModelRepository, downloads: ModelDownloads) =
-        ChatPresenter(repository, downloads, MessagesPager(messageDatabase.value.chatDao()), null)
+        ChatPresenter(
+            repository, downloads, MessagesPager(messageDatabase.value.chatDao()),
+            dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(messageDatabase.value.chatDao()),
+            null, com.slack.circuit.runtime.Navigator.NoOp,
+        )
 
     @Test
-    fun downloadActionsReachTheServiceAndFailuresRemainVisibleUntilDismissed() {
+    fun downloadActionsReachTheService() {
         val downloads = RecordingDownloads()
         val repository = object : FakeModelRepository() {
             override fun getModels(): Flow<ImmutableList<AiModel>> = flow { emit(ImmutableList()) }
@@ -80,6 +84,7 @@ class ChatPresenterTest {
                 }
             }
         }
+        compose.waitUntil(5_000) { latest != null }
         chooseModelAction(latest!!, AiModelsEvent.Download("one"))
         compose.waitUntil(5_000) { downloads.actions.contains("download:one") }
         chooseModelAction(latest!!, AiModelsEvent.Cancel("one"))
@@ -87,9 +92,7 @@ class ChatPresenterTest {
         chooseModelAction(latest!!, AiModelsEvent.Retry("two"))
         compose.waitUntil(5_000) { downloads.actions.contains("retry:two") }
         chooseModelAction(latest!!, AiModelsEvent.Download("fail"))
-        compose.waitUntil(5_000) { latest?.downloadActionFailed == true }
-        compose.runOnIdle { latest!!.eventSink(ChatEvent.DismissDownloadError) }
-        compose.waitUntil(5_000) { latest?.downloadActionFailed == false }
+        compose.waitUntil(5_000) { downloads.actions.contains("download:fail") }
         assertEquals(listOf("download:one", "cancel:one", "retry:two", "download:fail"), downloads.actions)
     }
 

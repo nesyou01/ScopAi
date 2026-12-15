@@ -24,6 +24,15 @@ class DefaultChatRepository(
             rows.map(MessageEntity::toDomain)
         }
 
+    override suspend fun saveMessage(conversationId: String?, content: String): String =
+        chatDao.saveMessage(
+            conversationId = conversationId,
+            newConversationId = UUID.randomUUID().toString(),
+            messageId = UUID.randomUUID().toString(),
+            content = content,
+            now = System.currentTimeMillis(),
+        )
+
     override suspend fun send(conversationId: String?, content: String): PendingReply {
         require(content.isNotBlank()) { "A message must contain text" }
 

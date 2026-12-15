@@ -98,6 +98,35 @@ abstract class ChatDao {
     protected abstract suspend fun restartReply(id: String, attemptId: String)
 
     @Transaction
+    open suspend fun saveMessage(
+        conversationId: String?,
+        newConversationId: String,
+        messageId: String,
+        content: String,
+        now: Long,
+    ): String {
+        require(content.isNotBlank()) { "A message must contain text" }
+        val id = conversationId ?: newConversationId
+        if (conversationId == null) {
+            insertConversation(ConversationEntity(id, content.trim().take(80), now, now))
+        } else {
+            checkNotNull(getConversation(id)) { "Conversation does not exist" }
+        }
+        val last = lastMessage(id)
+        check(last?.status != MessageStatus.GENERATING) { "A reply is already generating" }
+        insertMessages(
+            listOf(
+                MessageEntity(
+                    messageId, id, last?.position?.plus(1) ?: 0L, MessageRole.USER, content,
+                    MessageStatus.COMPLETE, now, null,
+                ),
+            ),
+        )
+        touch(id, now)
+        return id
+    }
+
+    @Transaction
     open suspend fun send(
         conversationId: String?,
         newConversationId: String,
