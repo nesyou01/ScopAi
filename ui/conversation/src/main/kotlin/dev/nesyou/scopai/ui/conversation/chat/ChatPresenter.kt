@@ -21,13 +21,11 @@ import dev.nesyou.scopai.data.chat.paging.MessagesPager
 import dev.nesyou.scopai.domain.aimodels.repository.ModelDownloads
 import dev.nesyou.scopai.domain.aimodels.repository.ModelRepository
 import dev.nesyou.scopai.domain.chat.repository.ChatRepository
-import dev.nesyou.scopai.domain.model.ImmutableList
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsEvent
 import dev.nesyou.scopai.ui.conversation.overlays.AiModelsOverlay
 import dev.nesyou.scopai.ui.core.components.LocalSnackbarHostState
 import dev.nesyou.scopai.ui.navigation.ChatScreen
 import dev.nesyou.scopai.ui.resources.R
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
@@ -45,13 +43,8 @@ class ChatPresenter(
     @Composable
     override fun present(): ChatState {
         val snackbar = LocalSnackbarHostState.current
-        val catalogError = R.string.models_load_error
-        val models = remember(modelRepository, snackbar, catalogError) {
-            modelRepository.getModels().catch {
-                snackbar.showSnackbar(catalogError)
-                emit(ImmutableList())
-            }
-        }.collectAsStateWithLifecycle(initialValue = null)
+        val models = remember { modelRepository.getModels() }
+            .collectAsStateWithLifecycle(initialValue = null)
         val scope = rememberCoroutineScope()
         val draft = rememberRetainedSaveable(conversationId, saver = TextFieldState.Saver) {
             TextFieldState()
@@ -62,12 +55,8 @@ class ChatPresenter(
         val messages = remember(messagesPager, conversationId, scope) {
             conversationId?.let { messagesPager(it).flow.cachedIn(scope) }
         }
-        val selectedModel = remember(modelRepository, snackbar, modelError) {
-            modelRepository.getSelectedModel().catch {
-                snackbar.showSnackbar(modelError)
-                emit(null)
-            }
-        }.collectAsStateWithLifecycle(initialValue = null)
+        val selectedModel = remember { modelRepository.getSelectedModel() }
+            .collectAsStateWithLifecycle(initialValue = null)
         val overlayHost = LocalOverlayHost.current
 
         fun handleEvent(event: ChatEvent) {
@@ -132,6 +121,7 @@ class ChatPresenter(
                 modelRepository.clearSelectedModel(result.modelId)
                 modelDownloads.delete(result.modelId)
             }
+
             is AiModelsEvent.Use -> modelRepository.selectModel(result.modelId)
             AiModelsEvent.Dismiss -> Unit
         }
