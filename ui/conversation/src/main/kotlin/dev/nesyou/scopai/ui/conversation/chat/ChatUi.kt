@@ -28,6 +28,7 @@ import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -140,12 +141,12 @@ private fun Chat(
                 .testTag("chat-messages"),
             reverseLayout = true,
             contentPadding = PaddingValues(ScreenHorizontalPadding, ScreenVerticalPadding),
-            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.Bottom),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
         ) {
             items(
                 count = items.itemCount,
                 key = items.itemKey { it.id },
-                contentType = { "message" },
+                contentType = items.itemContentType { it.role },
             ) { index ->
                 val message = items[index]
                 if (message == null) {
@@ -161,33 +162,37 @@ private fun Chat(
                         )
                     }
                 } else {
-                    when (message.role) {
-                        MessageRole.USER ->
-                            UserMessage(
-                                message = message.content
-                            )
-
-                        MessageRole.ASSISTANT -> Column {
-                            if (message.content.isNotEmpty())
-                                AssistantMessage(message = message.content)
-
-                            val statusLabel = when (message.status) {
-                                MessageStatus.GENERATING -> R.string.chat_reply_generating
-                                MessageStatus.FAILED -> R.string.chat_reply_failed
-                                MessageStatus.CANCELLED -> R.string.chat_reply_cancelled
-                                MessageStatus.COMPLETE -> null
-                            }
-
-                            if (statusLabel != null) {
-                                Text(
-                                    stringResource(statusLabel),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (message.status == MessageStatus.FAILED) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
+                    Box(
+                        modifier = Modifier.animateItem()
+                    ) {
+                        when (message.role) {
+                            MessageRole.USER ->
+                                UserMessage(
+                                    message = message.content
                                 )
+
+                            MessageRole.ASSISTANT -> Column {
+                                if (message.content.isNotEmpty())
+                                    AssistantMessage(message = message.content)
+
+                                val statusLabel = when (message.status) {
+                                    MessageStatus.GENERATING -> R.string.chat_reply_generating
+                                    MessageStatus.FAILED -> R.string.chat_reply_failed
+                                    MessageStatus.CANCELLED -> R.string.chat_reply_cancelled
+                                    MessageStatus.COMPLETE -> null
+                                }
+
+                                if (statusLabel != null) {
+                                    Text(
+                                        stringResource(statusLabel),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (message.status == MessageStatus.FAILED) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
