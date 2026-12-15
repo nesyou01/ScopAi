@@ -6,8 +6,11 @@ import dev.nesyou.scopai.ScopAiApplication
 import dev.nesyou.scopai.data.chat.di.DataChatComponent
 import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
+import dev.nesyou.scopai.data.inference.di.DataInferenceComponent
 import dev.nesyou.scopai.data.models.di.DataModelsComponent
 import dev.nesyou.scopai.data.models.local.daos.AiModelDao
+import dev.nesyou.scopai.domain.inference.GenerationCoordinator
+import dev.nesyou.scopai.domain.inference.TextInference
 import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Component
 import me.tatarka.inject.annotations.Provides
@@ -16,8 +19,10 @@ import me.tatarka.inject.annotations.Provides
 @Component
 abstract class AndroidApplicationComponent(
     @get:Provides val application: Application,
-) : DataModelsComponent, DataChatComponent, DatabaseComponent {
+) : DataModelsComponent, DataChatComponent, DataInferenceComponent, DatabaseComponent {
     abstract val aiModelDao: AiModelDao
+    abstract val generationCoordinator: GenerationCoordinator
+    abstract val textInference: TextInference
 
     @Provides
     @Singleton

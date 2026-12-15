@@ -32,6 +32,7 @@ dependencies {
     implementation(projects.data.core)
     implementation(projects.data.models)
     implementation(projects.data.chat)
+    implementation(projects.data.inference)
     implementation(libs.kotlinx.serialization)
 
     implementation(libs.androidx.activity.compose)
