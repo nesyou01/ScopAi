@@ -8,6 +8,7 @@ import dev.nesyou.scopai.domain.aimodels.model.AiModel
 import dev.nesyou.scopai.domain.aimodels.model.DownloadStatus
 import dev.nesyou.scopai.domain.chat.model.Message
 import dev.nesyou.scopai.domain.model.ImmutableList
+import dev.nesyou.scopai.ui.conversation.generation.ChatGenerationState
 import kotlinx.coroutines.flow.Flow
 
 data class ChatState(
@@ -17,14 +18,16 @@ data class ChatState(
     val messages: Flow<PagingData<Message>>? = null,
     val draft: TextFieldState = TextFieldState(),
     val saving: Boolean = false,
+    val generation: ChatGenerationState = ChatGenerationState(),
 ) : CircuitUiState {
     val downloadedCount: Int
         get() = models?.count { it.download.status == DownloadStatus.DOWNLOADED } ?: 0
 }
 
-
 sealed interface ChatEvent : CircuitUiEvent {
+    data object Send : ChatEvent
+    data object Stop : ChatEvent
+    data object Retry : ChatEvent
     data object ShowModels : ChatEvent
     data class ChangeDraft(val text: String) : ChatEvent
-    data object Send : ChatEvent
 }

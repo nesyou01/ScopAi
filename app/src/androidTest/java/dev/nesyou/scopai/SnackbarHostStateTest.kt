@@ -16,21 +16,21 @@ import org.junit.Test
 class SnackbarHostStateTest {
     @Test fun newMessagesReplaceVisibleMessagesAndResolveOldOnesAsDismissed() = runTest {
         val state = SnackbarHostState()
-        val first = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.brand.toLong(), R.string.history_retry.toLong()) }
+        val first = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.brand, R.string.history_retry) }
         val firstData = state.currentSnackbarData!!
-        val second = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.headline.toLong()) }
-        assertEquals(R.string.headline.toLong(), state.currentSnackbarData?.visuals?.message)
+        val second = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.headline) }
+        assertEquals(R.string.headline, state.currentSnackbarData?.visuals?.message)
         runCurrent()
         assertEquals(SnackbarResult.Dismissed, first.await())
-        assertEquals(R.string.headline.toLong(), state.currentSnackbarData?.visuals?.message)
+        assertEquals(R.string.headline, state.currentSnackbarData?.visuals?.message)
         firstData.performAction()
         assertFalse(second.isCompleted)
 
         val secondData = state.currentSnackbarData!!
-        val third = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.description.toLong(), R.string.history_retry.toLong()) }
+        val third = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.description, R.string.history_retry) }
         runCurrent()
         assertEquals(SnackbarResult.Dismissed, second.await())
-        assertEquals(R.string.description.toLong(), state.currentSnackbarData?.visuals?.message)
+        assertEquals(R.string.description, state.currentSnackbarData?.visuals?.message)
         secondData.dismiss()
         assertFalse(third.isCompleted)
         state.currentSnackbarData!!.performAction()
@@ -41,7 +41,7 @@ class SnackbarHostStateTest {
 
     @Test fun dismissingTwiceOnlyCompletesOnce() = runTest {
         val state = SnackbarHostState()
-        val result = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.chat_save_error.toLong()) }
+        val result = async(start = CoroutineStart.UNDISPATCHED) { state.showSnackbar(R.string.chat_save_error) }
         val data = state.currentSnackbarData!!
         data.dismiss()
         data.dismiss()

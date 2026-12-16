@@ -1,13 +1,14 @@
 package dev.nesyou.scopai
 
 import androidx.activity.compose.setContent
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.nesyou.scopai.ui.core.components.AppSnackbarProvider
-import dev.nesyou.scopai.ui.core.components.ErrorSnackbarEffect
 import dev.nesyou.scopai.ui.core.components.SnackbarHostState
 import dev.nesyou.scopai.ui.core.theme.GrainAITheme
 import dev.nesyou.scopai.ui.resources.R
@@ -38,7 +39,7 @@ class SnackbarTest {
                     ) {
                         AppSnackbarProvider(hostState = host) {
                             androidx.compose.runtime.LaunchedEffect(Unit) {
-                                host.showSnackbar(R.string.chat_save_error.toLong())
+                                host.showSnackbar(R.string.chat_save_error)
                             }
                         }
                     }
@@ -49,7 +50,7 @@ class SnackbarTest {
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(5_000)
         compose.runOnIdle {
-            assertEquals(R.string.chat_save_error.toLong(), host.currentSnackbarData?.visuals?.message)
+            assertEquals(R.string.chat_save_error, host.currentSnackbarData?.visuals?.message)
         }
         compose.mainClock.advanceTimeBy(4_000)
         compose.runOnIdle { org.junit.Assert.assertNull(host.currentSnackbarData) }
@@ -63,7 +64,16 @@ class SnackbarTest {
             activity.setContent {
                 GrainAITheme {
                     AppSnackbarProvider(hostState = host) {
-                        ErrorSnackbarEffect(error.value, R.string.chat_messages_load_error.toLong(), retry = { retries++ })
+                        LaunchedEffect(error.value) {
+                            if (error.value != null) {
+                                val result = host.showSnackbar(
+                                    message = R.string.chat_messages_load_error,
+                                    actionLabel = R.string.history_retry,
+                                    withDismissAction = true,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) retries++
+                            }
+                        }
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package dev.nesyou.scopai.ui.conversation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,11 @@ internal fun MessageComposer(
     onSend: () -> Unit,
     modifier: Modifier = Modifier,
     saving: Boolean = false,
+    selectedModelName: String? = null,
+    modelLoading: Boolean = false,
+    generatingCurrentConversation: Boolean = false,
+    generationBusy: Boolean = false,
+    onStop: () -> Unit = {},
 ) {
     val label = stringResource(R.string.message_label)
 
@@ -86,7 +92,13 @@ internal fun MessageComposer(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.model_status),
+                        text = when {
+                            generationBusy && !generatingCurrentConversation ->
+                                stringResource(R.string.chat_generating_elsewhere)
+                            modelLoading -> stringResource(R.string.chat_model_loading)
+                            selectedModelName != null -> selectedModelName
+                            else -> stringResource(R.string.model_status)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -95,19 +107,29 @@ internal fun MessageComposer(
                     )
 
                     FilledIconButton(
-                        onClick = onSend,
-                        enabled = !saving && draft.text.isNotBlank(),
+                        onClick = if (generatingCurrentConversation) onStop else onSend,
+                        enabled = !saving && (generatingCurrentConversation || (!generationBusy && draft.text.isNotBlank())),
                         modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_up),
-                            contentDescription = stringResource(R.string.send),
-                            modifier = Modifier.size(22.dp),
-                        )
+                        if (generatingCurrentConversation) {
+                            val stopLabel = stringResource(R.string.chat_stop)
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .background(MaterialTheme.colorScheme.onPrimary, MaterialTheme.shapes.extraSmall)
+                                    .semantics { contentDescription = stopLabel },
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_up),
+                                contentDescription = stringResource(R.string.send),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
             }
