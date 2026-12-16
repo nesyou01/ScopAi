@@ -27,7 +27,7 @@ internal class LiteRtConversation(private val liteRtConversation: Conversation) 
                     onGenerationComplete(throwable)
                 }
             },
-            maxOutputToken = 512,
+            maxOutputToken = InferenceContextBudget.MAX_OUTPUT_TOKENS,
         )
     }
 

@@ -29,6 +29,7 @@ android {
 
 dependencies {
     implementation(projects.ui.main)
+    implementation(projects.ui.conversation)
     implementation(projects.data.core)
     implementation(projects.data.models)
     implementation(projects.data.chat)
@@ -37,6 +38,7 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel)
 
     ksp(libs.kotlininject.compiler)
 
@@ -46,6 +48,7 @@ dependencies {
     implementation(libs.sqlite.bundled)
     ksp(libs.room.compiler)
 
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.junit)
     androidTestImplementation(projects.ui.conversation)
     androidTestImplementation(libs.androidx.junit)

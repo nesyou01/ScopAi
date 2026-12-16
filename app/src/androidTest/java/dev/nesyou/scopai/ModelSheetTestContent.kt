@@ -49,7 +49,8 @@ internal fun ModelSheetTestContent(
     val presenter = remember(repository, downloads, database) {
         ChatPresenter(
             repository, downloads, MessagesPager(database.chatDao()),
-            dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(database.chatDao()),
+            createTestChatGenerationController(repository, downloads,
+                dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(database.chatDao())),
             null, com.slack.circuit.runtime.Navigator.NoOp,
         )
     }

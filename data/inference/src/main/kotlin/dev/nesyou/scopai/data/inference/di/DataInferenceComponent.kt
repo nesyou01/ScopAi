@@ -1,6 +1,7 @@
 package dev.nesyou.scopai.data.inference.di
 
 import android.content.Context
+import dev.nesyou.scopai.data.core.AppDispatchers
 import dev.nesyou.scopai.data.core.scopes.Singleton
 import dev.nesyou.scopai.data.inference.BuildConfig
 import dev.nesyou.scopai.data.inference.DefaultGenerationCoordinator
@@ -22,6 +23,7 @@ interface DataInferenceComponent {
     fun provideGenerationCoordinator(
         modelRepository: ModelRepository,
         textInference: TextInference,
+        appDispatchers: AppDispatchers,
     ): GenerationCoordinator =
-        DefaultGenerationCoordinator(modelRepository, textInference, BuildConfig.LITERT_LM_VERSION)
+        DefaultGenerationCoordinator(modelRepository, textInference, BuildConfig.LITERT_LM_VERSION, appDispatchers)
 }

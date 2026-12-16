@@ -50,27 +50,21 @@ import dev.nesyou.scopai.ui.resources.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.tatarka.inject.annotations.Inject
 
-@Inject
-class ChatUiFactory : Ui.Factory {
-    override fun create(screen: Screen, context: CircuitContext): Ui<*>? = when (screen) {
-        is ChatScreen -> ui<ChatState> { state, modifier ->
-            ChatUi(
-                state = state,
-                modifier = modifier,
-                conversationId = screen.conversationId,
-            )
-        }
-
-        else -> null
-    }
-}
-
 @Composable
 fun ChatUi(
     state: ChatState,
     modifier: Modifier = Modifier,
     conversationId: String? = null,
 ) {
+    val generatingCurrentConversation = state.generation.isRunning &&
+        conversationId != null && state.generation.conversationId == conversationId
+    val composerModelName = if (generatingCurrentConversation) {
+        state.models?.firstOrNull { it.id == state.generation.modelId }?.name
+            ?: state.selectedModel?.takeIf { it.id == state.generation.modelId }?.name
+    } else {
+        state.selectedModel?.name
+    }
+
     Scaffold(
         modifier = modifier.testTag("chat-screen"),
     ) { padding ->
@@ -95,7 +89,11 @@ fun ChatUi(
                     } else {
                         val items = messages.collectAsLazyPagingItems()
 
-                        Chat(items = items)
+                        Chat(
+                            items = items,
+                            retryEnabled = !state.saving && !state.generation.isRunning,
+                            onRetry = { state.eventSink(ChatEvent.Retry) },
+                        )
                     }
                 }
             }
@@ -104,6 +102,11 @@ fun ChatUi(
                 draft = state.draft,
                 onSend = { state.eventSink(ChatEvent.Send) },
                 saving = state.saving,
+                selectedModelName = composerModelName,
+                modelLoading = generatingCurrentConversation && state.generation.isLoading,
+                generatingCurrentConversation = generatingCurrentConversation,
+                generationBusy = state.generation.isRunning,
+                onStop = { state.eventSink(ChatEvent.Stop) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ScreenHorizontalPadding),
@@ -115,7 +118,9 @@ fun ChatUi(
 @Composable
 private fun Chat(
     modifier: Modifier = Modifier,
-    items: LazyPagingItems<Message>
+    items: LazyPagingItems<Message>,
+    retryEnabled: Boolean,
+    onRetry: () -> Unit,
 ) {
     val refresh = items.loadState.refresh
     val loadError = listOf(refresh, items.loadState.append, items.loadState.prepend)
@@ -193,6 +198,15 @@ private fun Chat(
                                         },
                                     )
                                 }
+                                if (
+                                    index == 0 &&
+                                    (message.status == MessageStatus.FAILED ||
+                                        message.status == MessageStatus.CANCELLED)
+                                ) {
+                                    TextButton(onClick = onRetry, enabled = retryEnabled) {
+                                        Text(stringResource(R.string.chat_retry_reply))
+                                    }
+                                }
                             }
                         }
                     }
@@ -213,6 +227,11 @@ private fun Chat(
                     .padding(horizontal = ScreenHorizontalPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = stringResource(R.string.chat_messages_load_error),
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.error,
+                )
                 TextButton(onClick = items::retry) {
                     Text(stringResource(R.string.chat_messages_retry))
                 }
@@ -264,4 +283,14 @@ private fun ChatPreview() {
 @Composable
 private fun ChatDarkPreview() {
     ChatPreviewContent(darkTheme = true)
+}
+
+@Inject
+class ChatUiFactory : Ui.Factory {
+    override fun create(screen: Screen, context: CircuitContext): Ui<*>? = when (screen) {
+        is ChatScreen -> ui<ChatState> { state, modifier ->
+            ChatUi(state = state, modifier = modifier, conversationId = screen.conversationId)
+        }
+        else -> null
+    }
 }

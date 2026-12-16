@@ -44,7 +44,10 @@ class CircuitEntryPointTest {
             val repository = DefaultChatRepository(dao)
             repository.send(null, "A calmer morning")
             repository.send(null, "Explain something complex in a simple way.")
-            val presenter = HistoryPresenter(ConversationsPager(dao), repository)
+            val presenter = HistoryPresenter(ConversationsPager(dao), repository, compose.activity.component.chatGenerationController)
+            compose.activityRule.scenario.onActivity { activity ->
+                activity.findViewById<android.view.ViewGroup>(android.R.id.content).removeAllViews()
+            }
             val restoration = StateRestorationTester(compose)
             restoration.setContent {
                 GrainAITheme { dev.nesyou.scopai.ui.core.components.AppSnackbarProvider { HistoryUi(presenter.present {}) } }

@@ -1,6 +1,7 @@
 package dev.nesyou.scopai.data.inference
 
 import dev.nesyou.scopai.domain.inference.InferenceModel
+import dev.nesyou.scopai.domain.inference.InferenceTurn
 import kotlinx.coroutines.CompletableDeferred
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -9,6 +10,7 @@ internal class FakeNativeEngineFactory : NativeEngineFactory {
     val events = CopyOnWriteArrayList<String>()
     val threads = CopyOnWriteArrayList<Thread>()
     val engines = CopyOnWriteArrayList<NativeEngine>()
+    val histories = CopyOnWriteArrayList<List<InferenceTurn>>()
     val started = CompletableDeferred<Unit>()
     val cancelled = CompletableDeferred<Unit>()
     val initializing = CompletableDeferred<Unit>()
@@ -34,7 +36,8 @@ internal class FakeNativeEngineFactory : NativeEngineFactory {
                 initializationGate?.await()
                 if (failInitialization) throw IllegalArgumentException("load")
             }
-            override fun createConversation(): NativeConversation {
+            override fun createConversation(history: List<InferenceTurn>): NativeConversation {
+                histories.add(history)
                 record("conversation.create")
                 creatingConversation.complete(Unit)
                 conversationGate?.await()

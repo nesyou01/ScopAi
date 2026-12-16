@@ -14,10 +14,12 @@ import com.slack.circuit.subcircuit.SubPresenterFactory
 import com.slack.circuit.subcircuit.SubScreen
 import dev.nesyou.scopai.data.chat.paging.ConversationsPager
 import dev.nesyou.scopai.domain.chat.repository.ChatRepository
+import dev.nesyou.scopai.ui.conversation.generation.ChatGenerationController
 import dev.nesyou.scopai.ui.core.components.LocalSnackbarHostState
 import dev.nesyou.scopai.ui.navigation.HistoryNavigationEvent
 import dev.nesyou.scopai.ui.navigation.HistoryScreen
 import dev.nesyou.scopai.ui.resources.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
@@ -27,6 +29,7 @@ import me.tatarka.inject.annotations.Inject
 class HistoryPresenter(
     private val conversationsPager: ConversationsPager,
     private val chatRepository: ChatRepository,
+    private val chatGenerationController: ChatGenerationController,
 ) : SubPresenter<HistoryNavigationEvent, HistoryState> {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Composable
@@ -72,8 +75,10 @@ class HistoryPresenter(
                     expandedId = null
                     scope.launch {
                         try {
-                            chatRepository.deleteConversation(event.id)
+                            chatGenerationController.deleteConversation(event.id)
                             pinnedIds = pinnedIds - event.id
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
                         } catch (_: Exception) {
                             snackbar.showSnackbar(actionError)
                         }
@@ -89,6 +94,8 @@ class HistoryPresenter(
                         try {
                             chatRepository.renameConversation(id, title)
                             renamingId = null
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
                         } catch (_: Exception) {
                             savingRename = false
                             snackbar.showSnackbar(actionError)

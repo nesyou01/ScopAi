@@ -14,4 +14,7 @@ dependencies {
     implementation(projects.data.chat)
     implementation(libs.paging.compose)
     implementation(projects.domain)
+    api(libs.androidx.lifecycle.viewmodel)
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }

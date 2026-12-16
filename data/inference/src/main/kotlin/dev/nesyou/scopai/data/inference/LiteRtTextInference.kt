@@ -1,6 +1,7 @@
 package dev.nesyou.scopai.data.inference
 
 import dev.nesyou.scopai.domain.inference.InferenceModel
+import dev.nesyou.scopai.domain.inference.InferenceTurn
 import dev.nesyou.scopai.domain.inference.TextInference
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
@@ -24,8 +25,21 @@ internal class LiteRtTextInference(
     private var engine: NativeEngine? = null
     private var loadedModel: InferenceModel? = null
 
-    override fun generate(inferenceModel: InferenceModel, prompt: String): Flow<String> = flow {
-        require(prompt.isNotBlank()) { "A prompt must contain text" }
+    override fun generate(
+        inferenceModel: InferenceModel,
+        prompt: String,
+        history: List<InferenceTurn>,
+    ): Flow<String> {
+        val capturedHistory = history.toList()
+        return generateCaptured(inferenceModel, prompt, capturedHistory)
+    }
+
+    private fun generateCaptured(
+        inferenceModel: InferenceModel,
+        prompt: String,
+        history: List<InferenceTurn>,
+    ): Flow<String> = flow {
+        val boundedHistory = InferenceContextBudget().historyFor(inferenceModel, prompt, history)
         check(mutex.tryLock()) { "Inference is already running" }
         try {
             val dispatcher = worker ?: Executors.newSingleThreadExecutor { inferenceTask ->
@@ -49,7 +63,7 @@ internal class LiteRtTextInference(
                     currentCoroutineContext().ensureActive()
                     // Assign inside the context: cancellation at withContext's return must
                     // still leave this resource visible to the finally block.
-                    conversation = checkNotNull(engine).createConversation()
+                    conversation = checkNotNull(engine).createConversation(boundedHistory)
                     currentCoroutineContext().ensureActive()
                     conversation.start(
                         prompt = prompt,

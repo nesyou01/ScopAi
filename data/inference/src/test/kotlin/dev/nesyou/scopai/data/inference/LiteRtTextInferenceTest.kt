@@ -2,6 +2,8 @@ package dev.nesyou.scopai.data.inference
 
 import dev.nesyou.scopai.domain.inference.InferenceBackend
 import dev.nesyou.scopai.domain.inference.InferenceModel
+import dev.nesyou.scopai.domain.inference.InferenceRole
+import dev.nesyou.scopai.domain.inference.InferenceTurn
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.collect
@@ -150,6 +152,50 @@ class LiteRtTextInferenceTest {
                 assertEquals(1, factory.engines.size)
             } finally { runtime.unload() }
         }
+    }
+
+    @Test fun createsFreshConversationWithNewestCompleteHistoryThatFits() = runBlocking {
+        val factory = FakeNativeEngineFactory()
+        val runtime = LiteRtTextInference(factory)
+        val recentHistory = listOf(
+            InferenceTurn(InferenceRole.USER, "Previous question"),
+            InferenceTurn(InferenceRole.ASSISTANT, "Previous answer"),
+        )
+        val history = listOf(
+            InferenceTurn(InferenceRole.USER, "x".repeat(800)),
+            InferenceTurn(InferenceRole.ASSISTANT, "y".repeat(800)),
+        ) + recentHistory
+        try {
+            runtime.generate(model, "Follow-up", history).collect()
+            runtime.generate(model, "Unrelated", emptyList()).collect()
+            assertEquals(listOf(recentHistory, emptyList<InferenceTurn>()), factory.histories.toList())
+            assertEquals(1, factory.engines.size)
+        } finally { runtime.unload() }
+    }
+
+    @Test fun rejectsOversizedPromptBeforeLoadingEngine() = runBlocking {
+        val factory = FakeNativeEngineFactory()
+        val runtime = LiteRtTextInference(factory)
+        try {
+            try {
+                runtime.generate(model, "x".repeat(2048)).collect()
+                fail("Expected context budget rejection")
+            } catch (_: IllegalArgumentException) { }
+            assertEquals(0, factory.engines.size)
+            runtime.generate(model, "Smaller prompt").collect()
+            assertEquals(1, factory.engines.size)
+        } finally { runtime.unload() }
+    }
+
+    @Test fun changedContextCapacityRecreatesEngine() = runBlocking {
+        val factory = FakeNativeEngineFactory()
+        val runtime = LiteRtTextInference(factory)
+        try {
+            runtime.generate(model.copy(contextLength = 2048), "Hi").collect()
+            runtime.generate(model.copy(contextLength = 4096), "Hi").collect()
+            assertEquals(2, factory.engines.size)
+            assertEquals(1, factory.events.count { it == "engine.close" })
+        } finally { runtime.unload() }
     }
 
     @Test fun slowCollectorLosesNoDeltas() = runBlocking {

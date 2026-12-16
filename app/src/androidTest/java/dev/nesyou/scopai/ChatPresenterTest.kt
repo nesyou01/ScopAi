@@ -64,7 +64,8 @@ class ChatPresenterTest {
     private fun createPresenter(repository: ModelRepository, downloads: ModelDownloads) =
         ChatPresenter(
             repository, downloads, MessagesPager(messageDatabase.value.chatDao()),
-            dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(messageDatabase.value.chatDao()),
+            createTestChatGenerationController(repository, downloads,
+                dev.nesyou.scopai.data.chat.repository.DefaultChatRepository(messageDatabase.value.chatDao())),
             null, com.slack.circuit.runtime.Navigator.NoOp,
         )
 
